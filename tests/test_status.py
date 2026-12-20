@@ -113,3 +113,21 @@ def test_full_chain_from_step_results_to_requirement():
     assert chain() == VERIFIED         # everything passed
     first[1] = F
     assert chain() == FAILED           # one failed step fails the requirement
+
+
+@pytest.mark.parametrize(
+    "requirement_status, test_count, expected",
+    [
+        (WAITING, 0, "no_tests"),
+        (WAITING, 1, "waiting"),
+        (VERIFIED, 2, "verified"),
+        (FAILED, 1, "failed"),
+    ],
+)
+def test_requirement_key(requirement_status, test_count, expected):
+    assert status.requirement_key(requirement_status, test_count) == expected
+
+
+def test_every_filter_choice_is_a_possible_key():
+    possible = {status.requirement_key(s, n) for s in (VERIFIED, FAILED, WAITING) for n in (0, 1)}
+    assert set(status.REQUIREMENT_FILTERS) == possible

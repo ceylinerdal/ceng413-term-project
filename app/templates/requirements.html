@@ -9,6 +9,28 @@
 <h1>Requirements</h1>
 {% include "_tabs.html" %}
 
+<form method="get" action="/projects/{{ project.id }}/requirements" class="filters">
+  <label>Epic
+    <select name="epic_id">
+      <option value="">All epics</option>
+      {% for e in epics %}
+      <option value="{{ e.id }}" {% if e.id == chosen_epic %}selected{% endif %}>{{ e.title }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Status
+    <select name="state">
+      <option value="">Any status</option>
+      {% for key, label in state_choices.items() %}
+      <option value="{{ key }}" {% if key == chosen_state %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Text <input name="q" value="{{ q }}" maxlength="200" placeholder="title or description"></label>
+  <button type="submit">Filter</button>
+  {% if filtered %}<a href="/projects/{{ project.id }}/requirements">Clear</a>{% endif %}
+</form>
+
 {% if requirements %}
 <table>
   <thead><tr><th>ID</th><th>Requirement</th><th>Status</th><th>Epic</th><th class="num">Test cases</th></tr></thead>
@@ -25,7 +47,9 @@
   {% endfor %}
   </tbody>
 </table>
+<p class="muted">{{ requirements|length }} requirement{{ "" if requirements|length == 1 else "s" }} shown.</p>
 {% else %}
-<p class="note">No requirements yet. Open an epic to add one.</p>
+{% if filtered %}<p class="note">No requirement matches these filters.</p>
+{% else %}<p class="note">No requirements yet. Open an epic to add one.</p>{% endif %}
 {% endif %}
 {% endblock %}

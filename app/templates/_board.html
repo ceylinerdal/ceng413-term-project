@@ -1,0 +1,31 @@
+{# Inner part of the sprint board. Rendered in board.html and again, alone,
+   by /sprints/<id>/board/live for the polling script. #}
+{% import "_status.html" as st %}
+<p class="summary">
+  {{ st.sprint(sprint.state) }}
+  <strong>{{ summary.percent_verified }}% verified</strong> &middot;
+  {{ summary.verified }} verified &middot; {{ summary.failed }} failed &middot;
+  {{ summary.waiting }} waiting &middot; {{ summary.total }} requirements
+</p>
+<div class="board">
+  {% for key, heading in columns %}
+  <section class="column col-{{ key }}">
+    <h2>{{ heading }}
+      <span class="count">{{ summary[key] }}</span></h2>
+    {% for r in requirements if statuses[r.id].status == key %}
+    {% set info = statuses[r.id] %}
+    <article class="card">
+      <div><a href="/requirements/{{ r.id }}"><span class="code">REQ-{{ r.id }}</span> {{ r.title }}</a></div>
+      <div class="muted">{{ r.epic_title }}</div>
+      {% if info.test_count == 0 %}{{ st.requirement(info) }}{% endif %}
+      {% for test_id, test_status in info.tests.items() %}
+      <div class="testline">{{ st.test(test_status) }}
+        <a href="/tests/{{ test_id }}"><span class="code">TC-{{ test_id }}</span> {{ test_titles[test_id] }}</a></div>
+      {% endfor %}
+    </article>
+    {% else %}
+    <p class="muted">Nothing here.</p>
+    {% endfor %}
+  </section>
+  {% endfor %}
+</div>

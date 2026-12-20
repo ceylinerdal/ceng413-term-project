@@ -15,7 +15,8 @@
   <tbody>
   {% for s in sprints %}
     <tr>
-      <td><a href="/sprints/{{ s.id }}">{{ s.name }}</a></td>
+      <td><a href="/sprints/{{ s.id }}">{{ s.name }}</a>
+          &middot; <a href="/sprints/{{ s.id }}/board">board</a></td>
       <td>{{ st.sprint(s.state) }}</td>
       <td class="nowrap">{{ s.start_date or "?" }} &rarr; {{ s.end_date or "?" }}</td>
       <td class="num">{{ s.requirement_count }}</td>

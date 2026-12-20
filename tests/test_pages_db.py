@@ -326,3 +326,98 @@ def test_sprint_page_shows_status_and_summary(client):
     assert "50% verified" in page and "no tests" in page
     for url in (f"/epics/1", f"/projects/{pid}/requirements", f"/projects/{pid}/tests"):
         assert client.get(url).status_code == 200
+
+
+# --- Phase 4: filters, copy, live board, demo data ---------------------------
+
+
+def test_requirement_filters(client):
+    pid = make_project(client)
+    card = make_requirement(client, pid, "Pay by card")          # epic 1
+    receipt = make_requirement(client, pid, "Email receipt")     # epic 2
+    percent = make_requirement(client, pid, "Give 100% discount")
+    tid, steps = make_test(client, pid, [card], steps=1)
+    run = new_id(client.post(f"/tests/{tid}/runs"))
+    client.post(f"/runs/{run}/steps/{steps[0]}", data={"result": "failed"})
+    make_test(client, pid, [receipt], steps=1, title="Receipt test")
+    url = f"/projects/{pid}/requirements"
+
+    def shown(query):
+        page = client.get(url + query).text
+        return {t for t in ("Pay by card", "Email receipt", "Give 100% discount") if t in page}
+
+    assert shown("") == {"Pay by card", "Email receipt", "Give 100% discount"}
+    assert shown("?q=RECEIPT") == {"Email receipt"}                 # text, case-insensitive
+    assert shown("?q=100%25") == {"Give 100% discount"}             # % is literal, not a wildcard
+    assert shown("?q=_") == set()                                   # _ is literal too
+    assert shown("?state=failed") == {"Pay by card"}
+    assert shown("?state=waiting") == {"Email receipt"}
+    assert shown("?state=no_tests") == {"Give 100% discount"}
+    assert shown("?state=verified") == set()
+    with db.connect() as conn:
+        epic = conn.execute("SELECT epic_id FROM requirements WHERE id = %s", (receipt,)).fetchone()["epic_id"]
+    assert shown(f"?epic_id={epic}") == {"Email receipt"}
+    assert shown(f"?epic_id={epic}&state=failed") == set()          # filters combine
+    assert shown("?epic_id=abc&state=bogus") == {"Pay by card", "Email receipt", "Give 100% discount"}
+
+
+def test_copy_test_case(client):
+    pid = make_project(client)
+    r1 = make_requirement(client, pid, "A")
+    r2 = make_requirement(client, pid, "B")
+    tid, steps = make_test(client, pid, [r1, r2], steps=3, title="Original")
+    run = new_id(client.post(f"/tests/{tid}/runs"))
+    for step in steps:
+        client.post(f"/runs/{run}/steps/{step}", data={"result": "passed"})
+    copy = new_id(client.post(f"/tests/{tid}/copy"))
+    assert copy != tid
+    assert step_actions(client, copy) == step_actions(client, tid) == ["step 1", "step 2", "step 3"]
+    page = client.get(f"/tests/{copy}").text
+    assert "Copy of Original" in page and f"REQ-{r1}" in page and f"REQ-{r2}" in page
+    from app import derive
+    with db.connect() as conn:  # results are not copied
+        assert derive.test_statuses(conn, [tid, copy]) == {tid: "passed", copy: "not_run"}
+    assert client.post("/tests/999999/copy").status_code == 404
+
+
+def test_board_moves_a_requirement_when_a_step_fails(client):
+    pid = make_project(client)
+    rid = make_requirement(client, pid, "Pay by card")
+    tid, steps = make_test(client, pid, [rid], steps=2)
+    sid = new_id(client.post(f"/projects/{pid}/sprints", data={"name": "S1"}))
+    client.post(f"/sprints/{sid}/requirements", data={"requirement_ids": [str(rid)]})
+    client.post(f"/sprints/{sid}/advance", data={"to": "active"})
+
+    def column_of_card():
+        live = client.get(f"/sprints/{sid}/board/live")
+        assert live.status_code == 200 and live.headers["cache-control"] == "no-store"
+        assert "<html" not in live.text                      # a fragment, not a page
+        before_card = live.text[: live.text.index("Pay by card")]
+        return re.findall(r'class="column col-(\w+)"', before_card)[-1]
+
+    assert column_of_card() == "waiting"
+    run = new_id(client.post(f"/tests/{tid}/runs", data={"sprint_id": str(sid)}))
+    client.post(f"/runs/{run}/steps/{steps[0]}", data={"result": "passed"})
+    assert column_of_card() == "waiting"
+    client.post(f"/runs/{run}/steps/{steps[1]}", data={"result": "failed", "note": "boom"})
+    assert column_of_card() == "failed"
+    client.post(f"/runs/{run}/steps/{steps[1]}", data={"result": "passed"})
+    assert column_of_card() == "verified"
+
+    page = client.get(f"/sprints/{sid}/board").text
+    assert "/static/board.js" in page and f'data-live-url="/sprints/{sid}/board/live"' in page
+    assert client.get("/sprints/999999/board/live").status_code == 404
+    assert client.get("/static/board.js").status_code == 200
+
+
+def test_demo_data_loads_once_and_shows_every_status(client):
+    assert "Load demo data" in client.get("/").text
+    first = client.post("/demo")
+    assert first.status_code == 303 and first.headers["location"].endswith("/board")
+    board = client.get(first.headers["location"]).text
+    for text in ("Search products", "Email receipt", "Pay by card", "Wishlist", "no tests", "25% verified"):
+        assert text in board
+    assert client.post("/demo").headers["location"] == "/"   # second click does nothing
+    with db.connect() as conn:
+        assert conn.execute("SELECT count(*) AS n FROM projects").fetchone()["n"] == 1
+    assert "Load demo data" not in client.get("/").text

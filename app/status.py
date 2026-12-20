@@ -15,6 +15,15 @@ NOT_RUN = "not_run"
 # Requirement status.
 VERIFIED = "verified"
 WAITING = "waiting"
+NO_TESTS = "no_tests"   # only a filter / display key; the status itself is "waiting"
+
+# Filter choices for the requirement list: key -> text shown in the UI.
+REQUIREMENT_FILTERS = {
+    VERIFIED: "verified",
+    FAILED: "failed",
+    WAITING: "waiting for tests",
+    NO_TESTS: "no tests",
+}
 
 # Sprint states and the only allowed move from each one.
 SPRINT_STATES = ("planned", "active", "closed")
@@ -64,6 +73,15 @@ def requirement_label(status: str, test_count: int) -> str:
     if test_count == 0:
         return "no tests"
     return {VERIFIED: "verified", FAILED: "failed", WAITING: "waiting for tests"}[status]
+
+
+def requirement_key(status: str, test_count: int) -> str:
+    """Key used by the requirement filter and the board columns.
+
+    Same as the status, except that a requirement without tests gets its own
+    key so it can be told apart from one whose tests are still running.
+    """
+    return NO_TESTS if test_count == 0 else status
 
 
 def test_label(status: str) -> str:

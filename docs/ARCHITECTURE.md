@@ -25,6 +25,8 @@ Browser ──HTTP──> FastAPI app (uvicorn, port 8080) ──psycopg 3──
 | `app/routers/runs.py` | Test runs, step results, execution history |
 | `app/status.py` | **Core status rules.** Pure functions, no database |
 | `app/derive.py` | Reads results from Postgres and calls `status.py` |
+| `app/demo.py` | Sample data for the "Load demo data" button |
+| `app/static/board.js` | Polls the live board every 3 seconds |
 | `app/templates/`, `app/static/` | Jinja2 pages, CSS |
 | `tests/` | pytest |
 | `Dockerfile` | Multi-stage image, non-root |
@@ -44,6 +46,7 @@ test_runs *──0..1 sprints
   `CREATE TABLE IF NOT EXISTS`, under a Postgres advisory lock so two replicas
   starting together do not race. It is safe to run on every start.
 - Projects and epics are archived (`archived_at`), never deleted.
+- Each request opens one connection and runs as one transaction.
 - No table stores a test or requirement status. The only thing QA writes is
   `step_results.result` (`passed` / `failed`); a step with no row is "not run".
   `sprints.state` (planned / active / closed) is a planning state set by the
@@ -69,7 +72,19 @@ Because it is computed on every page view, a new result is visible on the
 requirement and sprint pages immediately, and there is nothing to keep in sync.
 Trade-off: adding a step to a test case after a passed run makes it `not_run`
 again until that step gets a result.
-- Each request opens one connection and runs as one transaction.
+
+## Live sprint board
+
+`GET /sprints/{id}/board` renders the page. `static/board.js` then fetches
+`GET /sprints/{id}/board/live` every 3 seconds. That endpoint returns only the
+inner part of the board, rendered by the same template (`_board.html`), and the
+script swaps it in when it differs from the last answer. Polling pauses while
+the browser tab is hidden.
+
+Why polling and not WebSockets: every poll is an ordinary stateless request, so
+the server holds no open connections or in-memory subscriber list, any replica
+can answer, and a restart loses nothing. Cost: up to 3 seconds of delay and one
+small request per open board every 3 seconds.
 
 ## Runtime contract (VibeHub)
 

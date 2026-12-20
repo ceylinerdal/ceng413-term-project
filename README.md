@@ -8,9 +8,27 @@ the requirement and the sprint show the new status right away.
 Product rules and the FR-01..FR-24 list are in [PRODUCT.md](PRODUCT.md).
 The technical overview is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-> Status: Phase 3 of 4. Projects, epics, requirements, test cases with steps,
-> sprints, test runs with step results, derived status and execution history
-> work. The live sprint board, filters, copy and demo data arrive in phase 4.
+## What it does
+
+- **Manager:** creates a project and its epics (with a priority), opens
+  sprints, puts requirements in them, moves a sprint planned → active → closed.
+- **Business analyst:** writes requirements under an epic, with acceptance
+  criteria; filters them by epic, status or text.
+- **QA analyst:** writes test cases linked to one or more requirements, with
+  ordered steps; copies a test case; runs it and marks each step Pass or Fail
+  with an optional evidence note.
+- **Everyone:** sees the status of every test and requirement, the execution
+  history, and a live sprint board that updates by itself every 3 seconds.
+
+Status is never typed in or stored. It is worked out from the step results by
+[app/status.py](app/status.py):
+
+| Level | Rule |
+|---|---|
+| Test case (its newest run) | any step failed → **failed**; all steps passed → **passed**; otherwise → **not run** |
+| Requirement | any test failed → **failed**; all tests passed → **verified**; otherwise → **waiting for tests** (or **no tests** when none is linked) |
+
+There is no login: this is a course demo, and roles are not enforced.
 
 ## Run locally
 
@@ -35,7 +53,9 @@ set DATABASE_URL=postgresql://postgres@127.0.0.1:55432/postgres     # Windows cm
 python -m app
 ```
 
-The tables are created automatically at startup.
+The tables are created automatically at startup. On an empty database the home
+page shows a **Load demo data** button that creates a sample project with one
+verified, one failed, one waiting and one untested requirement.
 
 ## Environment variables
 
@@ -69,6 +89,21 @@ from it. After changing `requirements.in`, re-resolve and update
 
 ## Architecture
 
-One stateless FastAPI service (server-side Jinja2 pages, plain CSS, a little
-vanilla JS) and one Postgres database. See
+One stateless FastAPI service (server-side Jinja2 pages, plain CSS, one small
+vanilla JS file for polling, no CDN) and one Postgres database.
+
+```
+Browser ──HTTP──> FastAPI app (uvicorn, port 8080) ──psycopg 3──> Postgres
+```
+
+- `app/status.py` holds the status rules as pure functions; `app/derive.py`
+  reads the results from Postgres and calls them.
+- `app/routers/` has one file per area: projects, requirements, tests, sprints,
+  runs.
+- The app keeps nothing in memory or on disk between requests, so it can be
+  restarted or run as several copies.
+- `/healthz` is always 200; `/readyz` is 200 only when the database answers.
+- The container runs as a non-root user and shuts down cleanly on SIGTERM.
+
+Details, the data model and the reasons behind the choices are in
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).

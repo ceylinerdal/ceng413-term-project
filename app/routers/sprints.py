@@ -79,27 +79,40 @@ def create_sprint(
     return redirect(f"/sprints/{row['id']}")
 
 
+def sprint_view(conn, sprint: dict) -> dict:
+    """Everything the sprint page and the board show about a sprint's
+    requirements, with status derived fresh from the current results."""
+    requirements = conn.execute(
+        """
+        SELECT r.id, r.title, e.title AS epic_title, e.priority AS epic_priority
+        FROM sprint_requirements sr
+        JOIN requirements r ON r.id = sr.requirement_id
+        JOIN epics e ON e.id = r.epic_id
+        WHERE sr.sprint_id = %s
+        ORDER BY e.priority, r.id
+        """,
+        (sprint["id"],),
+    ).fetchall()
+    statuses = derive.requirement_statuses(conn, [r["id"] for r in requirements])
+    test_ids = sorted({tid for info in statuses.values() for tid in info["tests"]})
+    tests = conn.execute(
+        "SELECT id, title FROM test_cases WHERE id = ANY(%s)", (test_ids,)
+    ).fetchall()
+    return {
+        "sprint": sprint,
+        "requirements": requirements,
+        "statuses": statuses,
+        "test_titles": {t["id"]: t["title"] for t in tests},
+        "summary": status.summarize([statuses[r["id"]]["status"] for r in requirements]),
+    }
+
+
 @router.get("/sprints/{sprint_id}")
 def sprint_page(request: Request, sprint_id: int):
-    """Sprint page: its requirements with their derived status."""
+    """Sprint page: plan the sprint and start test runs."""
     with db.connect() as conn:
         sprint = get_or_404(conn, "Sprint", sprint_id)
-        requirements = conn.execute(
-            """
-            SELECT r.id, r.title, e.title AS epic_title, e.priority AS epic_priority
-            FROM sprint_requirements sr
-            JOIN requirements r ON r.id = sr.requirement_id
-            JOIN epics e ON e.id = r.epic_id
-            WHERE sr.sprint_id = %s
-            ORDER BY e.priority, r.id
-            """,
-            (sprint_id,),
-        ).fetchall()
-        statuses = derive.requirement_statuses(conn, [r["id"] for r in requirements])
-        test_ids = sorted({tid for info in statuses.values() for tid in info["tests"]})
-        tests = conn.execute(
-            "SELECT id, title FROM test_cases WHERE id = ANY(%s)", (test_ids,)
-        ).fetchall()
+        view = sprint_view(conn, sprint)
         candidates = conn.execute(
             """
             SELECT r.id, r.title, e.title AS epic_title
@@ -113,12 +126,41 @@ def sprint_page(request: Request, sprint_id: int):
             (sprint["project_id"], sprint_id),
         ).fetchall()
     return render(
-        request, "sprint.html", sprint=sprint, requirements=requirements,
-        statuses=statuses, test_titles={t["id"]: t["title"] for t in tests},
-        candidates=candidates,
-        summary=status.summarize([statuses[r["id"]]["status"] for r in requirements]),
-        next_state=status.next_sprint_state(sprint["state"]),
+        request, "sprint.html", candidates=candidates,
+        next_state=status.next_sprint_state(sprint["state"]), **view,
     )
+
+
+# Board columns, left to right: status key -> heading. "no_tests" and
+# "waiting" share the first column.
+BOARD_COLUMNS = (
+    ("waiting", "Waiting for tests"),
+    ("failed", "Failed"),
+    ("verified", "Verified"),
+)
+
+
+@router.get("/sprints/{sprint_id}/board")
+def sprint_board(request: Request, sprint_id: int):
+    """FR-22: the sprint board, one column per requirement status."""
+    with db.connect() as conn:
+        view = sprint_view(conn, get_or_404(conn, "Sprint", sprint_id))
+    return render(request, "board.html", columns=BOARD_COLUMNS, **view)
+
+
+@router.get("/sprints/{sprint_id}/board/live")
+def sprint_board_live(request: Request, sprint_id: int):
+    """FR-23: only the inner part of the board, as an HTML fragment.
+
+    `static/board.js` asks for this every few seconds and swaps it into the
+    page. The server keeps nothing between two polls: every answer is computed
+    from the database, so any replica can answer any poll (stateless).
+    """
+    with db.connect() as conn:
+        view = sprint_view(conn, get_or_404(conn, "Sprint", sprint_id))
+    response = render(request, "_board.html", columns=BOARD_COLUMNS, **view)
+    response.headers["Cache-Control"] = "no-store"
+    return response
 
 
 @router.post("/sprints/{sprint_id}/edit")

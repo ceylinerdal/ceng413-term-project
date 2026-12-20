@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Board &middot; {{ sprint.name }}{% endblock %}
+{% block crumbs %}
+<a href="/">Projects</a> &rsaquo;
+<a href="/projects/{{ sprint.project_id }}">{{ sprint.project_name }}</a> &rsaquo;
+<a href="/projects/{{ sprint.project_id }}/sprints">Sprints</a> &rsaquo;
+<a href="/sprints/{{ sprint.id }}">{{ sprint.name }}</a> &rsaquo; Board
+{% endblock %}
+{% block content %}
+<h1>{{ sprint.name }} &mdash; live board</h1>
+<p class="muted">
+  <a href="/sprints/{{ sprint.id }}">Plan this sprint and run tests</a> &middot;
+  <span id="live-note">Updates automatically every 3 seconds.</span>
+</p>
+<div id="board" data-live-url="/sprints/{{ sprint.id }}/board/live" data-interval="3000">
+  {% include "_board.html" %}
+</div>
+<script src="/static/board.js"></script>
+{% endblock %}

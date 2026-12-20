@@ -62,6 +62,10 @@ TC-{{ test_case.id }}
   </form>
 </details>
 
+<form method="post" action="/tests/{{ test_case.id }}/copy">
+  <button type="submit" class="secondary">Copy this test case</button>
+</form>
+
 <h2>Steps</h2>
 {% if steps %}
 <table class="steps">

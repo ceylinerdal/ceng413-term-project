@@ -2,7 +2,7 @@
 
 from fastapi import APIRouter, Form, Request
 
-from app import db, derive
+from app import db, derive, status
 from app.web import TEXT_MAX, get_or_404, optional, redirect, render, required
 
 router = APIRouter()
@@ -22,11 +22,40 @@ def create_requirement(epic_id: int, title: str = Form(), description: str = For
     return redirect(f"/requirements/{row['id']}")
 
 
+def like_pattern(text: str) -> str:
+    """Turn search text into an ILIKE pattern that matches it literally.
+
+    % and _ are wildcards in LIKE, so they are escaped; the text itself is
+    still passed to Postgres as a parameter, never pasted into the SQL.
+    """
+    escaped = text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+    return f"%{escaped}%"
+
+
 @router.get("/projects/{project_id}/requirements")
-def requirement_list(request: Request, project_id: int):
-    """All requirements of a project (epics that are archived are left out)."""
+def requirement_list(
+    request: Request,
+    project_id: int,
+    epic_id: str = "",
+    state: str = "",
+    q: str = "",
+):
+    """All requirements of a project, with filters (FR-07).
+
+    Epic and text are filtered in SQL. Status is derived, not stored, so it is
+    filtered in Python after `derive.requirement_statuses` has worked it out.
+    Requirements of archived epics are left out.
+    """
+    q = q.strip()[:200]
+    chosen_epic = int(epic_id) if epic_id.isdigit() else None
+    chosen_state = state if state in status.REQUIREMENT_FILTERS else ""
     with db.connect() as conn:
         project = get_or_404(conn, "Project", project_id)
+        epics = conn.execute(
+            "SELECT id, title FROM epics WHERE project_id = %s AND archived_at IS NULL "
+            "ORDER BY priority, lower(title)",
+            (project_id,),
+        ).fetchall()
         requirements = conn.execute(
             """
             SELECT r.*, e.title AS epic_title, e.priority AS epic_priority,
@@ -34,14 +63,22 @@ def requirement_list(request: Request, project_id: int):
                      WHERE tr.requirement_id = r.id) AS test_count
             FROM requirements r
             JOIN epics e ON e.id = r.epic_id
-            WHERE e.project_id = %s AND e.archived_at IS NULL
+            WHERE e.project_id = %(project)s AND e.archived_at IS NULL
+              AND (%(epic)s::bigint IS NULL OR e.id = %(epic)s::bigint)
+              AND (%(q)s = '' OR r.title ILIKE %(pattern)s OR r.description ILIKE %(pattern)s)
             ORDER BY e.priority, lower(e.title), r.id
             """,
-            (project_id,),
+            {"project": project_id, "epic": chosen_epic, "q": q, "pattern": like_pattern(q)},
         ).fetchall()
         statuses = derive.requirement_statuses(conn, [r["id"] for r in requirements])
-    return render(request, "requirements.html", project=project,
-                  requirements=requirements, statuses=statuses)
+    if chosen_state:
+        requirements = [r for r in requirements if statuses[r["id"]]["key"] == chosen_state]
+    return render(
+        request, "requirements.html", project=project, requirements=requirements,
+        statuses=statuses, epics=epics, state_choices=status.REQUIREMENT_FILTERS,
+        chosen_epic=chosen_epic, chosen_state=chosen_state, q=q,
+        filtered=bool(chosen_epic or chosen_state or q),
+    )
 
 
 @router.get("/requirements/{requirement_id}")

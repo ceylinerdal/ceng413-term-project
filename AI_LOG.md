@@ -80,3 +80,23 @@ One short entry per phase: tool, task, what changed, one mistake the AI made.
   rules on its own instead of asking first: tests can only be run inside an
   *active* sprint, and a closed sprint cannot be edited. Both are listed for
   the student to confirm.
+
+## Phase 4 — filters, copy, live board, demo data
+
+- **Tool:** Claude Code with the VibeHub MCP connector; local Postgres 16.6 in
+  Docker for tests; the built-in browser to watch the board update.
+- **Task:** FR-07 (requirement filters), FR-13 (copy a test case), FR-22 and
+  FR-23 (live sprint board with polling), the "Load demo data" button, final
+  README.
+- **What we changed:** `requirement_list` got epic / status / text filters;
+  `copy_test` copies a test case with its links and steps; `sprint_board` and
+  `sprint_board_live` plus `static/board.js` make the live board; `app/demo.py`
+  creates sample data in one transaction. All 24 FRs are now marked done in
+  PRODUCT.md.
+- **Mistake the AI made:** The plan and PRODUCT.md promised "a small JSON
+  endpoint" for live status. While building it the AI switched to returning an
+  HTML fragment rendered by the same template, because that avoids writing the
+  board twice (once in Jinja, once in JavaScript). It did this without asking,
+  and PRODUCT.md still said "JSON" until the docs pass caught it. Also, in the
+  first draft of the board template it called a helper function that did not
+  exist; it was replaced before the first test run.

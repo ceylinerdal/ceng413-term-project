@@ -2,7 +2,7 @@
 
 from fastapi import APIRouter, Form, Request
 
-from app import db, derive
+from app import db, demo, derive
 from app.web import get_or_404, optional, priority, redirect, render, required
 
 router = APIRouter()
@@ -16,8 +16,9 @@ def home(request: Request, show_archived: bool = False):
     """Project list. Archived projects are hidden unless asked for."""
     if not db.is_configured():
         return render(request, "home.html", database_configured=False,
-                      projects=[], show_archived=False)
+                      projects=[], show_archived=False, can_load_demo=False)
     with db.connect() as conn:
+        can_load_demo = demo.is_empty(conn)
         projects = conn.execute(
             """
             SELECT p.*,
@@ -30,7 +31,16 @@ def home(request: Request, show_archived: bool = False):
             (show_archived,),
         ).fetchall()
     return render(request, "home.html", database_configured=True,
-                  projects=projects, show_archived=show_archived)
+                  projects=projects, show_archived=show_archived,
+                  can_load_demo=can_load_demo)
+
+
+@router.post("/demo")
+def load_demo():
+    """Fill an EMPTY database with sample data, then open its sprint board."""
+    with db.connect() as conn:
+        sprint_id = demo.load(conn)
+    return redirect(f"/sprints/{sprint_id}/board" if sprint_id else "/")
 
 
 @router.post("/projects")

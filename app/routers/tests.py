@@ -174,6 +174,36 @@ def edit_test(
     return redirect(f"/tests/{test_case_id}")
 
 
+@router.post("/tests/{test_case_id}/copy")
+def copy_test(test_case_id: int):
+    """FR-13: copy a test case with its requirement links and steps.
+
+    Runs and results are NOT copied: the copy starts as "not run".
+    """
+    with db.connect() as conn:
+        original = get_or_404(conn, "Test case", test_case_id)
+        title = ("Copy of " + original["title"])[:200]
+        new_id = conn.execute(
+            "INSERT INTO test_cases (project_id, title, preconditions) VALUES (%s, %s, %s) RETURNING id",
+            (original["project_id"], title, original["preconditions"]),
+        ).fetchone()["id"]
+        conn.execute(
+            """
+            INSERT INTO test_case_requirements (test_case_id, requirement_id)
+            SELECT %s, requirement_id FROM test_case_requirements WHERE test_case_id = %s
+            """,
+            (new_id, test_case_id),
+        )
+        conn.execute(
+            """
+            INSERT INTO test_steps (test_case_id, position, action, expected)
+            SELECT %s, position, action, expected FROM test_steps WHERE test_case_id = %s
+            """,
+            (new_id, test_case_id),
+        )
+    return redirect(f"/tests/{new_id}")
+
+
 # --- Steps -------------------------------------------------------------------
 
 

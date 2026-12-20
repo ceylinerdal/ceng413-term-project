@@ -80,6 +80,7 @@ def requirement_statuses(conn, requirement_ids: list[int]) -> dict[int, dict]:
         out[requirement_id] = {
             "status": derived,
             "label": status.requirement_label(derived, len(test_ids)),
+            "key": status.requirement_key(derived, len(test_ids)),
             "test_count": len(test_ids),
             "tests": {test_id: by_test[test_id] for test_id in test_ids},
         }

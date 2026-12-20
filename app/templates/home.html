@@ -25,7 +25,12 @@
     </tbody>
   </table>
   {% else %}
-  <p class="note">No projects yet. Create the first one below.</p>
+  <p class="note">No projects yet. Create the first one below{% if can_load_demo %}, or load sample data{% endif %}.</p>
+  {% if can_load_demo %}
+  <form method="post" action="/demo">
+    <button type="submit" class="secondary">Load demo data</button>
+  </form>
+  {% endif %}
   {% endif %}
 
   <p class="muted">

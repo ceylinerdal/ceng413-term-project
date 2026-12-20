@@ -17,6 +17,8 @@
   {{ summary.waiting }} waiting &middot; {{ summary.total }} requirements
 </p>
 
+<p><a class="button" href="/sprints/{{ sprint.id }}/board">Open the live board</a></p>
+
 {% if next_state %}
 <form method="post" action="/sprints/{{ sprint.id }}/advance">
   <input type="hidden" name="to" value="{{ next_state }}">
