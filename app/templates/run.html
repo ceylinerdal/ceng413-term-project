@@ -21,7 +21,7 @@
   <thead><tr><th class="num">#</th><th>Action</th><th>Expected result</th><th>Result</th><th>Set result</th></tr></thead>
   <tbody>
   {% for s in steps %}
-    <tr id="step-{{ s.id }}">
+    <tr id="step-{{ s.id }}" class="res-{{ s.result or 'none' }}">
       <td class="num">{{ s.position }}</td>
       <td class="pre">{{ s.action }}</td>
       <td class="pre">{{ s.expected }}</td>

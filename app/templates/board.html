@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Board &middot; {{ sprint.name }}{% endblock %}
+{% block main_class %}wide{% endblock %}
 {% block crumbs %}
 <a href="/">Projects</a> &rsaquo;
 <a href="/projects/{{ sprint.project_id }}">{{ sprint.project_name }}</a> &rsaquo;

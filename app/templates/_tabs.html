@@ -1,8 +1,9 @@
-{# Links between the pages of one project. Needs `project.id`. #}
-<p class="tabs">
-  <a href="/projects/{{ project.id }}">Epics</a>
-  <a href="/projects/{{ project.id }}/requirements">Requirements</a>
-  <a href="/projects/{{ project.id }}/tests">Test cases</a>
-  <a href="/projects/{{ project.id }}/sprints">Sprints</a>
-  <a href="/projects/{{ project.id }}/history">Execution history</a>
-</p>
+{# Links between the pages of one project. Needs `project.id`.
+   The tab whose address is the current page gets the class "active". #}
+{% set base = "/projects/" ~ project.id %}
+<nav class="tabs" aria-label="Project sections">
+  {% for path, label in [("", "Epics"), ("/requirements", "Requirements"), ("/tests", "Test cases"),
+                         ("/sprints", "Sprints"), ("/history", "Execution history")] %}
+  <a href="{{ base }}{{ path }}" {% if request.url.path == base ~ path %}class="active" aria-current="page"{% endif %}>{{ label }}</a>
+  {% endfor %}
+</nav>

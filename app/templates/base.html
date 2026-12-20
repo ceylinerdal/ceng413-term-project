@@ -8,10 +8,13 @@
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="/">Requirements &middot; Sprints &middot; Tests</a>
+    <div class="topbar-inner">
+      <a class="brand" href="/">Tracker <small>Requirements &middot; Sprints &middot; Tests</small></a>
+      <nav class="topnav" aria-label="Main"><a href="/">Projects</a></nav>
+    </div>
   </header>
-  <main class="container">
-    <nav class="crumbs">{% block crumbs %}{% endblock %}</nav>
+  <main class="container {% block main_class %}{% endblock %}">
+    <nav class="crumbs" aria-label="Breadcrumb">{% block crumbs %}{% endblock %}</nav>
     {% block content %}{% endblock %}
   </main>
 </body>

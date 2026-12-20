@@ -421,3 +421,27 @@ def test_demo_data_loads_once_and_shows_every_status(client):
     with db.connect() as conn:
         assert conn.execute("SELECT count(*) AS n FROM projects").fetchone()["n"] == 1
     assert "Load demo data" not in client.get("/").text
+
+
+def test_test_page_shows_run_form_and_history_in_the_body(client):
+    """Regression: these sections once ended up inside the <title> element."""
+    pid = make_project(client)
+    rid = make_requirement(client, pid)
+    tid, steps = make_test(client, pid, [rid], steps=1)
+    run = new_id(client.post(f"/tests/{tid}/runs"))
+    page = client.get(f"/tests/{tid}").text
+    title = page[page.index("<title>"): page.index("</title>")]
+    body = page[page.index("<body"):]
+    assert "<" not in title[len("<title>"):]            # the title holds no HTML
+    assert "Run this test" in body and "Start a new run" in body
+    assert "Execution history" in body and f"RUN-{run}" in body
+
+
+def test_no_page_title_contains_html(client):
+    client.post("/demo")
+    for url in ("/", "/projects/1", "/epics/1", "/projects/1/requirements", "/requirements/1",
+                "/projects/1/tests", "/tests/1", "/projects/1/sprints", "/sprints/1",
+                "/sprints/1/board", "/runs/1", "/projects/1/history"):
+        page = client.get(url).text
+        title = page[page.index("<title>") + len("<title>"): page.index("</title>")]
+        assert "<" not in title, url

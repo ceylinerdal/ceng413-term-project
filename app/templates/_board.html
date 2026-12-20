@@ -7,6 +7,14 @@
   {{ summary.verified }} verified &middot; {{ summary.failed }} failed &middot;
   {{ summary.waiting }} waiting &middot; {{ summary.total }} requirements
 </p>
+{% if summary.total %}
+<div class="bar" role="img"
+     aria-label="{{ summary.verified }} verified, {{ summary.failed }} failed, {{ summary.waiting }} waiting">
+  <span class="b-verified" style="width: {{ 100 * summary.verified / summary.total }}%"></span>
+  <span class="b-failed" style="width: {{ 100 * summary.failed / summary.total }}%"></span>
+  <span class="b-waiting" style="width: {{ 100 * summary.waiting / summary.total }}%"></span>
+</div>
+{% endif %}
 <div class="board">
   {% for key, heading in columns %}
   <section class="column col-{{ key }}">

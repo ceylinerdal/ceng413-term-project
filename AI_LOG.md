@@ -100,3 +100,24 @@ One short entry per phase: tool, task, what changed, one mistake the AI made.
   and PRODUCT.md still said "JSON" until the docs pass caught it. Also, in the
   first draft of the board template it called a helper function that did not
   exist; it was replaced before the first test run.
+
+## UI polish — visual pass and one bug it uncovered
+
+- **Tool:** Claude Code; the built-in browser to look at every page, including
+  the board at 1920x1080.
+- **Task:** Make the UI clean and readable on a projector. Visual only: CSS and
+  Jinja templates, no Python changes.
+- **What we changed:** Rewrote `app/static/style.css` (top bar, tabs with the
+  current page marked, card panels, tidy tables and forms, filled status
+  badges with a text label and a mark, green Pass / red Fail). The board has
+  coloured column headers, a progress bar, and larger text on wide screens.
+  Small template edits in `base.html`, `_tabs.html`, `_board.html`,
+  `board.html`, `run.html`. No external fonts, libraries or CDNs.
+- **Mistake the AI made:** A real bug from Phase 3 was live for two releases.
+  When adding "Run this test" and "Execution history" to `test.html`, the AI's
+  edit script replaced the first `{% endblock %}` in the file, which closed the
+  *title* block, so both sections were rendered inside `<title>` and never
+  shown on the page. The tests still passed because they only checked that the
+  text was somewhere in the HTML. It was found only by looking at the page in a
+  browser. Fixed in the template, with two regression tests that check the
+  sections are in the body and that no page title contains HTML.
