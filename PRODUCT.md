@@ -50,14 +50,14 @@ Status: `done` = implemented and mapped to code, `planned` = not built yet.
 | FR-11 | Add, edit and delete ordered steps | 2 | done | `routers/tests.py` `add_step`, `edit_step`, `delete_step` |
 | FR-12 | Reorder steps | 2 | done | `routers/tests.py` `move_step`; `ordering.py` `move` |
 | FR-13 | Copy a test case with its steps | 4 | planned | |
-| FR-14 | Create a sprint | 3 | planned | |
-| FR-15 | Add requirements to a sprint | 3 | planned | |
-| FR-16 | Remove requirements from a sprint | 3 | planned | |
-| FR-17 | Sprint states: planned → active → closed | 3 | planned | |
-| FR-18 | Start a test run | 3 | planned | |
-| FR-19 | Set a step result with an optional evidence note | 3 | planned | |
-| FR-20 | Derived test status | 3 | planned | |
-| FR-21 | Derived requirement status | 3 | planned | |
+| FR-14 | Create a sprint | 3 | done | `routers/sprints.py` `create_sprint` |
+| FR-15 | Add requirements to a sprint | 3 | done | `routers/sprints.py` `add_requirements` |
+| FR-16 | Remove requirements from a sprint | 3 | done | `routers/sprints.py` `remove_requirement` |
+| FR-17 | Sprint states: planned → active → closed | 3 | done | `routers/sprints.py` `advance_sprint`; `status.py` `next_sprint_state` |
+| FR-18 | Start a test run | 3 | done | `routers/runs.py` `start_run` |
+| FR-19 | Set a step result with an optional evidence note | 3 | done | `routers/runs.py` `record_result`, `run_page` |
+| FR-20 | Derived test status | 3 | done | `status.py` `test_status`; `derive.py` `run_statuses`, `test_statuses` |
+| FR-21 | Derived requirement status | 3 | done | `status.py` `requirement_status`, `requirement_label`; `derive.py` `requirement_statuses` |
 | FR-22 | Sprint board grouped by status, with progress | 4 | planned | |
 | FR-23 | Live status by polling | 4 | planned | |
-| FR-24 | Execution history | 3 | planned | |
+| FR-24 | Execution history | 3 | done | `routers/runs.py` `project_history`, `list_runs`; `routers/tests.py` `test_page` |

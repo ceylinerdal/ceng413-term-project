@@ -1,5 +1,28 @@
 {% extends "base.html" %}
-{% block title %}TC-{{ test_case.id }} {{ test_case.title }}{% endblock %}
+{% import "_status.html" as st %}
+{% block title %}TC-{{ test_case.id }} {{ test_case.title }}
+<h2>Run this test</h2>
+{% if steps %}
+<form method="post" action="/tests/{{ test_case.id }}/runs" class="row">
+  <select name="sprint_id" title="Sprint">
+    <option value="">No sprint</option>
+    {% for s in active_sprints %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}
+  </select>
+  <button type="submit">Start a new run</button>
+</form>
+{% else %}
+<p class="note">Add at least one step before running this test.</p>
+{% endif %}
+
+<h2>Execution history</h2>
+{% if runs %}
+{% set show_test = false %}
+{% include "_runs.html" %}
+<p class="muted">The newest run decides the status of this test case.</p>
+{% else %}
+<p class="note">This test case has not been run yet.</p>
+{% endif %}
+{% endblock %}
 {% block crumbs %}
 <a href="/">Projects</a> &rsaquo;
 <a href="/projects/{{ test_case.project_id }}">{{ test_case.project_name }}</a> &rsaquo;
@@ -7,7 +30,8 @@
 TC-{{ test_case.id }}
 {% endblock %}
 {% block content %}
-<h1><span class="code">TC-{{ test_case.id }}</span> {{ test_case.title }}</h1>
+<h1><span class="code">TC-{{ test_case.id }}</span> {{ test_case.title }}
+  {{ st.test(test_status) }}</h1>
 {% if test_case.preconditions %}
 <p><strong>Preconditions:</strong> <span class="pre">{{ test_case.preconditions }}</span></p>
 {% endif %}

@@ -1,0 +1,5 @@
+{# Small coloured labels for derived statuses. Import with:
+   {% import "_status.html" as st %} #}
+{% macro requirement(info) %}<span class="badge st-{{ 'none' if info.test_count == 0 else info.status }}">{{ info.label }}</span>{% endmacro %}
+{% macro test(value) %}<span class="badge st-{{ value }}">{{ test_label(value) }}</span>{% endmacro %}
+{% macro sprint(state) %}<span class="badge sp-{{ state }}">{{ state }}</span>{% endmacro %}

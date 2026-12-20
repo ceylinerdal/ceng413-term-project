@@ -6,10 +6,7 @@
   {% if project.archived_at %}<span class="badge grey">archived</span>{% endif %}</h1>
 {% if project.description %}<p class="pre">{{ project.description }}</p>{% endif %}
 
-<p class="tabs">
-  <a href="/projects/{{ project.id }}/requirements">All requirements</a>
-  <a href="/projects/{{ project.id }}/tests">Test cases</a>
-</p>
+{% include "_tabs.html" %}
 
 <details class="panel">
   <summary>Edit or archive project</summary>

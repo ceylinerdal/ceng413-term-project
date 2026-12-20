@@ -21,6 +21,10 @@ Browser ──HTTP──> FastAPI app (uvicorn, port 8080) ──psycopg 3──
 | `app/routers/projects.py` | Projects and epics |
 | `app/routers/requirements.py` | Requirements and acceptance criteria |
 | `app/routers/tests.py` | Test cases, requirement links, steps |
+| `app/routers/sprints.py` | Sprints: create, add / remove requirements, states |
+| `app/routers/runs.py` | Test runs, step results, execution history |
+| `app/status.py` | **Core status rules.** Pure functions, no database |
+| `app/derive.py` | Reads results from Postgres and calls `status.py` |
 | `app/templates/`, `app/static/` | Jinja2 pages, CSS |
 | `tests/` | pytest |
 | `Dockerfile` | Multi-stage image, non-root |
@@ -31,13 +35,40 @@ Browser ──HTTP──> FastAPI app (uvicorn, port 8080) ──psycopg 3──
 projects 1──* epics 1──* requirements 1──* acceptance_criteria
 projects 1──* test_cases 1──* test_steps
 test_cases *──* requirements   (join table test_case_requirements)
+projects 1──* sprints *──* requirements   (join table sprint_requirements)
+test_cases 1──* test_runs 1──* step_results *──1 test_steps
+test_runs *──0..1 sprints
 ```
 
 - Tables are created at startup by `db.ensure_schema()` with
   `CREATE TABLE IF NOT EXISTS`, under a Postgres advisory lock so two replicas
   starting together do not race. It is safe to run on every start.
 - Projects and epics are archived (`archived_at`), never deleted.
-- No table stores a status. Status is derived from results (Phase 3).
+- No table stores a test or requirement status. The only thing QA writes is
+  `step_results.result` (`passed` / `failed`); a step with no row is "not run".
+  `sprints.state` (planned / active / closed) is a planning state set by the
+  manager, not a derived status.
+
+## How status is derived
+
+```
+step_results ──► test status ──► requirement status ──► sprint summary
+   (rows)        status.test_status   status.requirement_status   status.summarize
+```
+
+1. `derive.run_statuses` loads, for a run, one value per current step of the
+   test case: `passed`, `failed` or `None` (no result yet).
+2. `status.test_status`: any failed → `failed`; all passed → `passed`;
+   otherwise `not_run`. A test case's status is the status of its **newest**
+   run; older runs are the execution history.
+3. `status.requirement_status`: any test failed → `failed`; all passed →
+   `verified`; otherwise `waiting`. With no linked test the UI shows
+   "no tests".
+
+Because it is computed on every page view, a new result is visible on the
+requirement and sprint pages immediately, and there is nothing to keep in sync.
+Trade-off: adding a step to a test case after a passed run makes it `not_run`
+again until that step gets a result.
 - Each request opens one connection and runs as one transaction.
 
 ## Runtime contract (VibeHub)

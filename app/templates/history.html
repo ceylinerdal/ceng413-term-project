@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% import "_status.html" as st %}
+{% block title %}Execution history &middot; {{ project.name }}{% endblock %}
+{% block crumbs %}
+<a href="/">Projects</a> &rsaquo;
+<a href="/projects/{{ project.id }}">{{ project.name }}</a> &rsaquo; Execution history
+{% endblock %}
+{% block content %}
+<h1>Execution history</h1>
+{% include "_tabs.html" %}
+{% if runs %}
+{% set show_test = true %}
+{% include "_runs.html" %}
+<p class="muted">Newest first (up to 200 runs).</p>
+{% else %}
+<p class="note">No test has been run in this project yet.</p>
+{% endif %}
+{% endblock %}

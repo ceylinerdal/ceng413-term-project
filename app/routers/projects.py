@@ -2,7 +2,7 @@
 
 from fastapi import APIRouter, Form, Request
 
-from app import db
+from app import db, derive
 from app.web import get_or_404, optional, priority, redirect, render, required
 
 router = APIRouter()
@@ -142,7 +142,8 @@ def epic_page(request: Request, epic_id: int):
             """,
             (epic_id,),
         ).fetchall()
-    return render(request, "epic.html", epic=epic, requirements=requirements)
+        statuses = derive.requirement_statuses(conn, [r["id"] for r in requirements])
+    return render(request, "epic.html", epic=epic, requirements=requirements, statuses=statuses)
 
 
 @router.post("/epics/{epic_id}/edit")

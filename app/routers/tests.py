@@ -2,7 +2,8 @@
 
 from fastapi import APIRouter, Form, HTTPException, Request
 
-from app import db, ordering
+from app import db, derive, ordering
+from app.routers.runs import list_runs
 from app.web import TEXT_MAX, get_or_404, optional, redirect, render, required
 
 router = APIRouter()
@@ -93,8 +94,9 @@ def test_list(request: Request, project_id: int, requirement_id: int | None = No
             (project_id,),
         ).fetchall()
         requirements = project_requirements(conn, project_id)
+        statuses = derive.test_statuses(conn, [t["id"] for t in test_cases])
     return render(request, "tests.html", project=project, test_cases=test_cases,
-                  requirements=requirements, preselected=requirement_id)
+                  requirements=requirements, preselected=requirement_id, statuses=statuses)
 
 
 @router.post("/projects/{project_id}/tests")
@@ -139,8 +141,15 @@ def test_page(request: Request, test_case_id: int):
             (test_case_id,),
         ).fetchall()
         requirements = project_requirements(conn, test_case["project_id"])
+        runs = list_runs(conn, "r.test_case_id", test_case_id)  # FR-24 history
+        active_sprints = conn.execute(
+            "SELECT id, name FROM sprints WHERE project_id = %s AND state = 'active' ORDER BY id",
+            (test_case["project_id"],),
+        ).fetchall()
+        test_status = derive.test_statuses(conn, [test_case_id])[test_case_id]
     return render(request, "test.html", test_case=test_case, steps=steps, linked=linked,
-                  linked_ids=[row["id"] for row in linked], requirements=requirements)
+                  linked_ids=[row["id"] for row in linked], requirements=requirements,
+                  runs=runs, active_sprints=active_sprints, test_status=test_status)
 
 
 @router.post("/tests/{test_case_id}/edit")

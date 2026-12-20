@@ -6,6 +6,8 @@ from fastapi import HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
+from app import status
+
 BASE_DIR = Path(__file__).parent
 
 # Jinja2 escapes every value in .html templates by default, so text typed by
@@ -14,6 +16,7 @@ templates = Jinja2Templates(directory=BASE_DIR / "templates")
 
 PRIORITIES = {1: "High", 2: "Medium", 3: "Low"}
 templates.env.globals["PRIORITIES"] = PRIORITIES
+templates.env.globals["test_label"] = status.test_label
 
 TITLE_MAX = 200
 TEXT_MAX = 5000
@@ -77,6 +80,18 @@ _LOOKUPS = {
         FROM test_cases t JOIN projects p ON p.id = t.project_id
         WHERE t.id = %s""",
     "Step": "SELECT * FROM test_steps WHERE id = %s",
+    "Sprint": """
+        SELECT s.*, p.name AS project_name
+        FROM sprints s JOIN projects p ON p.id = s.project_id
+        WHERE s.id = %s""",
+    "Run": """
+        SELECT r.*, t.title AS test_title, t.preconditions, t.project_id,
+               p.name AS project_name, s.name AS sprint_name
+        FROM test_runs r
+        JOIN test_cases t ON t.id = r.test_case_id
+        JOIN projects p ON p.id = t.project_id
+        LEFT JOIN sprints s ON s.id = r.sprint_id
+        WHERE r.id = %s""",
     "Acceptance criterion": "SELECT * FROM acceptance_criteria WHERE id = %s",
 }
 

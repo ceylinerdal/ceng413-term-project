@@ -155,3 +155,16 @@ form.row button { margin-top: 0; white-space: nowrap; }
 ol.criteria { background: var(--panel); border: 1px solid var(--border); border-radius: 4px;
               padding: 0.6rem 0.6rem 0.6rem 2.2rem; }
 ol.criteria li { margin: 0.25rem 0; }
+
+/* --- Phase 3: derived status, sprints, runs ------------------------------- */
+.badge.st-verified, .badge.st-passed { color: var(--ok); border-color: var(--ok); }
+.badge.st-failed { color: #fff; background: var(--bad); border-color: var(--bad); }
+.badge.st-waiting, .badge.st-not_run { color: var(--warn); border-color: var(--warn); }
+.badge.st-none { color: var(--muted); border-style: dashed; }
+.badge.sp-active { color: var(--accent); border-color: var(--accent); }
+.badge.sp-closed { color: var(--muted); }
+.summary { background: var(--panel); border: 1px solid var(--border); border-radius: 4px;
+           padding: 0.6rem 0.9rem; }
+.testline { margin: 0.15rem 0; }
+button.pass { background: var(--ok); border-color: var(--ok); }
+button.fail { background: var(--bad); border-color: var(--bad); }

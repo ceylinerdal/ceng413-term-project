@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% import "_status.html" as st %}
 {% block title %}Requirements &middot; {{ project.name }}{% endblock %}
 {% block crumbs %}
 <a href="/">Projects</a> &rsaquo;
@@ -6,19 +7,17 @@
 {% endblock %}
 {% block content %}
 <h1>Requirements</h1>
-<p class="tabs">
-  <a href="/projects/{{ project.id }}">Epics</a>
-  <a href="/projects/{{ project.id }}/tests">Test cases</a>
-</p>
+{% include "_tabs.html" %}
 
 {% if requirements %}
 <table>
-  <thead><tr><th>ID</th><th>Requirement</th><th>Epic</th><th class="num">Test cases</th></tr></thead>
+  <thead><tr><th>ID</th><th>Requirement</th><th>Status</th><th>Epic</th><th class="num">Test cases</th></tr></thead>
   <tbody>
   {% for r in requirements %}
     <tr>
       <td class="code">REQ-{{ r.id }}</td>
       <td><a href="/requirements/{{ r.id }}">{{ r.title }}</a></td>
+      <td>{{ st.requirement(statuses[r.id]) }}</td>
       <td><span class="badge prio{{ r.epic_priority }}">{{ PRIORITIES[r.epic_priority] }}</span>
           <a href="/epics/{{ r.epic_id }}">{{ r.epic_title }}</a></td>
       <td class="num">{{ r.test_count }}</td>

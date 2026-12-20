@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% import "_status.html" as st %}
+{% block title %}Sprints &middot; {{ project.name }}{% endblock %}
+{% block crumbs %}
+<a href="/">Projects</a> &rsaquo;
+<a href="/projects/{{ project.id }}">{{ project.name }}</a> &rsaquo; Sprints
+{% endblock %}
+{% block content %}
+<h1>Sprints</h1>
+{% include "_tabs.html" %}
+
+{% if sprints %}
+<table>
+  <thead><tr><th>Sprint</th><th>State</th><th>Dates</th><th class="num">Requirements</th></tr></thead>
+  <tbody>
+  {% for s in sprints %}
+    <tr>
+      <td><a href="/sprints/{{ s.id }}">{{ s.name }}</a></td>
+      <td>{{ st.sprint(s.state) }}</td>
+      <td class="nowrap">{{ s.start_date or "?" }} &rarr; {{ s.end_date or "?" }}</td>
+      <td class="num">{{ s.requirement_count }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="note">No sprints yet.</p>
+{% endif %}
+
+<section class="panel">
+  <h2>New sprint</h2>
+  <form method="post" action="/projects/{{ project.id }}/sprints">
+    <label>Name <input name="name" required maxlength="200" placeholder="Sprint 1"></label>
+    <label>Goal <textarea name="goal" rows="2" maxlength="5000"></textarea></label>
+    <label>Start date <input type="date" name="start_date"></label>
+    <label>End date <input type="date" name="end_date"></label>
+    <button type="submit">Create sprint</button>
+  </form>
+</section>
+{% endblock %}

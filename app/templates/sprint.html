@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% import "_status.html" as st %}
+{% block title %}{{ sprint.name }}{% endblock %}
+{% block crumbs %}
+<a href="/">Projects</a> &rsaquo;
+<a href="/projects/{{ sprint.project_id }}">{{ sprint.project_name }}</a> &rsaquo;
+<a href="/projects/{{ sprint.project_id }}/sprints">Sprints</a> &rsaquo; {{ sprint.name }}
+{% endblock %}
+{% block content %}
+<h1>{{ sprint.name }} {{ st.sprint(sprint.state) }}</h1>
+{% if sprint.goal %}<p class="pre">{{ sprint.goal }}</p>{% endif %}
+<p class="muted">{{ sprint.start_date or "?" }} &rarr; {{ sprint.end_date or "?" }}</p>
+
+<p class="summary">
+  <strong>{{ summary.percent_verified }}% verified</strong> &middot;
+  {{ summary.verified }} verified &middot; {{ summary.failed }} failed &middot;
+  {{ summary.waiting }} waiting &middot; {{ summary.total }} requirements
+</p>
+
+{% if next_state %}
+<form method="post" action="/sprints/{{ sprint.id }}/advance">
+  <input type="hidden" name="to" value="{{ next_state }}">
+  <button type="submit">{% if next_state == "active" %}Start sprint{% else %}Close sprint{% endif %}</button>
+</form>
+<details class="panel">
+  <summary>Edit sprint</summary>
+  <form method="post" action="/sprints/{{ sprint.id }}/edit">
+    <label>Name <input name="name" required maxlength="200" value="{{ sprint.name }}"></label>
+    <label>Goal <textarea name="goal" rows="2" maxlength="5000">{{ sprint.goal }}</textarea></label>
+    <label>Start date <input type="date" name="start_date" value="{{ sprint.start_date or '' }}"></label>
+    <label>End date <input type="date" name="end_date" value="{{ sprint.end_date or '' }}"></label>
+    <button type="submit">Save</button>
+  </form>
+</details>
+{% else %}
+<p class="note">This sprint is closed. It can no longer be changed.</p>
+{% endif %}
+
+<h2>Requirements in this sprint</h2>
+{% if requirements %}
+<table>
+  <thead><tr><th>ID</th><th>Requirement</th><th>Status</th><th>Test cases</th><th></th></tr></thead>
+  <tbody>
+  {% for r in requirements %}
+    {% set info = statuses[r.id] %}
+    <tr>
+      <td class="code">REQ-{{ r.id }}</td>
+      <td><a href="/requirements/{{ r.id }}">{{ r.title }}</a>
+          <div class="muted">{{ r.epic_title }}</div></td>
+      <td>{{ st.requirement(info) }}</td>
+      <td>
+        {% for test_id, test_status in info.tests.items() %}
+        <div class="testline">
+          {{ st.test(test_status) }}
+          <a href="/tests/{{ test_id }}"><span class="code">TC-{{ test_id }}</span> {{ test_titles[test_id] }}</a>
+          {% if sprint.state == "active" %}
+          <form method="post" action="/tests/{{ test_id }}/runs" class="inline">
+            <input type="hidden" name="sprint_id" value="{{ sprint.id }}">
+            <button type="submit" class="small">Run</button>
+          </form>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </td>
+      <td>
+        {% if next_state %}
+        <form method="post" action="/sprints/{{ sprint.id }}/requirements/{{ r.id }}/remove" class="inline">
+          <button type="submit" class="link">remove</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="note">No requirements in this sprint yet.</p>
+{% endif %}
+
+{% if next_state %}
+<section class="panel">
+  <h2>Add requirements</h2>
+  {% if candidates %}
+  <form method="post" action="/sprints/{{ sprint.id }}/requirements">
+    {% for r in candidates %}
+    <label class="check">
+      <input type="checkbox" name="requirement_ids" value="{{ r.id }}">
+      <span class="code">REQ-{{ r.id }}</span> {{ r.title }}
+      <span class="muted">({{ r.epic_title }})</span>
+    </label>
+    {% endfor %}
+    <button type="submit">Add to sprint</button>
+  </form>
+  {% else %}
+  <p class="muted">Every requirement of this project is already in the sprint.</p>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

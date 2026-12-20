@@ -20,6 +20,7 @@ TEST_DATABASE_URL = os.getenv("TEST_DATABASE_URL", "")
 pytestmark = pytest.mark.skipif(not TEST_DATABASE_URL, reason="TEST_DATABASE_URL is not set")
 
 TABLES = (
+    "step_results, test_runs, sprint_requirements, sprints, "
     "test_steps, test_case_requirements, test_cases, acceptance_criteria, "
     "requirements, epics, projects"
 )
@@ -176,3 +177,152 @@ def test_user_text_is_html_escaped(client):
     page = client.get(f"/projects/{pid}").text
     assert "<script>alert(1)</script>" not in page
     assert "&lt;script&gt;" in page
+
+
+# --- Phase 3: sprints, execution, derived status, history --------------------
+
+
+def make_test(client, project_id, requirement_ids, steps=2, title="T") -> tuple[int, list[int]]:
+    """Create a test case with `steps` steps; return its id and the step ids."""
+    tid = new_id(client.post(
+        f"/projects/{project_id}/tests",
+        data={"title": title, "requirement_ids": [str(r) for r in requirement_ids]},
+    ))
+    for n in range(steps):
+        client.post(f"/tests/{tid}/steps", data={"action": f"step {n + 1}"})
+    with db.connect() as conn:
+        ids = [r["id"] for r in conn.execute(
+            "SELECT id FROM test_steps WHERE test_case_id = %s ORDER BY position", (tid,)).fetchall()]
+    return tid, ids
+
+
+def requirement_info(requirement_id) -> dict:
+    from app import derive
+    with db.connect() as conn:
+        return derive.requirement_statuses(conn, [requirement_id])[requirement_id]
+
+
+def test_sprint_create_add_remove_and_states(client):
+    pid = make_project(client)
+    r1 = make_requirement(client, pid, "Pay by card")
+    r2 = make_requirement(client, pid, "Send receipt")
+    foreign = make_requirement(client, make_project(client), "Other project")
+    sid = new_id(client.post(f"/projects/{pid}/sprints", data={
+        "name": "Sprint 1", "goal": "Checkout", "start_date": "2026-12-21", "end_date": "2026-12-28"}))
+    assert "planned" in client.get(f"/sprints/{sid}").text
+    # FR-15: add (the requirement of another project is ignored)
+    client.post(f"/sprints/{sid}/requirements",
+                data={"requirement_ids": [str(r1), str(r2), str(foreign)]})
+    with db.connect() as conn:
+        rows = conn.execute("SELECT requirement_id FROM sprint_requirements WHERE sprint_id = %s "
+                            "ORDER BY 1", (sid,)).fetchall()
+    assert [r["requirement_id"] for r in rows] == [r1, r2]
+    # FR-16: remove
+    client.post(f"/sprints/{sid}/requirements/{r2}/remove")
+    page = client.get(f"/sprints/{sid}").text
+    assert "Pay by card" in page
+    # FR-17: planned -> active -> closed, no skipping and no double advance
+    assert client.post(f"/sprints/{sid}/advance", data={"to": "closed"}).status_code == 400
+    assert client.post(f"/sprints/{sid}/advance", data={"to": "active"}).status_code == 303
+    assert client.post(f"/sprints/{sid}/advance", data={"to": "active"}).status_code == 400
+    assert client.post(f"/sprints/{sid}/advance", data={"to": "closed"}).status_code == 303
+    # a closed sprint is frozen
+    assert client.post(f"/sprints/{sid}/requirements", data={"requirement_ids": [str(r2)]}).status_code == 400
+    assert client.post(f"/sprints/{sid}/requirements/{r1}/remove").status_code == 400
+    assert client.post(f"/sprints/{sid}/advance", data={"to": "active"}).status_code == 400
+    assert "Sprint 1" in client.get(f"/projects/{pid}/sprints").text
+
+
+def test_sprint_dates_are_validated(client):
+    pid = make_project(client)
+    bad = client.post(f"/projects/{pid}/sprints",
+                      data={"name": "S", "start_date": "2026-12-28", "end_date": "2026-12-21"})
+    assert bad.status_code == 400
+    assert client.post(f"/projects/{pid}/sprints",
+                       data={"name": "S", "start_date": "not-a-date"}).status_code == 400
+
+
+def test_results_drive_test_and_requirement_status(client):
+    """The whole chain against real rows: step result -> test -> requirement."""
+    pid = make_project(client)
+    rid = make_requirement(client, pid)
+    assert requirement_info(rid)["label"] == "no tests"
+
+    t1, s1 = make_test(client, pid, [rid], steps=2, title="First")
+    t2, s2 = make_test(client, pid, [rid], steps=1, title="Second")
+    assert requirement_info(rid)["label"] == "waiting for tests"
+
+    run1 = new_id(client.post(f"/tests/{t1}/runs"))
+    assert requirement_info(rid)["tests"][t1] == "not_run"          # run started, no results
+    client.post(f"/runs/{run1}/steps/{s1[0]}", data={"result": "passed"})
+    assert requirement_info(rid)["tests"][t1] == "not_run"          # one step still missing
+    client.post(f"/runs/{run1}/steps/{s1[1]}", data={"result": "passed", "note": "screenshot 12"})
+    assert requirement_info(rid)["tests"][t1] == "passed"
+    assert requirement_info(rid)["status"] == "waiting"             # second test not run
+
+    run2 = new_id(client.post(f"/tests/{t2}/runs"))
+    client.post(f"/runs/{run2}/steps/{s2[0]}", data={"result": "passed"})
+    assert requirement_info(rid)["status"] == "verified"
+
+    client.post(f"/runs/{run2}/steps/{s2[0]}", data={"result": "failed", "note": "error 500"})
+    assert requirement_info(rid)["status"] == "failed"              # result overwritten
+    page = client.get(f"/runs/{run2}").text
+    assert "error 500" in page and "failed" in page
+
+    # A new run replaces the old one as "the" status: back to not run -> waiting.
+    run3 = new_id(client.post(f"/tests/{t2}/runs"))
+    assert requirement_info(rid)["status"] == "waiting"
+    client.post(f"/runs/{run3}/steps/{s2[0]}", data={"result": "passed"})
+    assert requirement_info(rid)["status"] == "verified"
+    assert "verified" in client.get(f"/requirements/{rid}").text
+    assert "older run" in client.get(f"/runs/{run2}").text
+
+    # FR-24: history keeps every run, newest first.
+    history = client.get(f"/projects/{pid}/history").text
+    assert history.index(f"RUN-{run3}") < history.index(f"RUN-{run2}") < history.index(f"RUN-{run1}")
+    test_page = client.get(f"/tests/{t2}").text
+    assert f"RUN-{run3}" in test_page and f"RUN-{run2}" in test_page and f"RUN-{run1}" not in test_page
+
+
+def test_a_step_added_after_a_passed_run_makes_the_test_not_run(client):
+    pid = make_project(client)
+    rid = make_requirement(client, pid)
+    tid, steps = make_test(client, pid, [rid], steps=1)
+    run = new_id(client.post(f"/tests/{tid}/runs"))
+    client.post(f"/runs/{run}/steps/{steps[0]}", data={"result": "passed"})
+    assert requirement_info(rid)["status"] == "verified"
+    client.post(f"/tests/{tid}/steps", data={"action": "new step"})
+    assert requirement_info(rid)["tests"][tid] == "not_run"
+
+
+def test_run_rules(client):
+    pid = make_project(client)
+    rid = make_requirement(client, pid)
+    empty, _ = make_test(client, pid, [rid], steps=0)
+    assert client.post(f"/tests/{empty}/runs").status_code == 400      # no steps
+    tid, steps = make_test(client, pid, [rid], steps=1)
+    other, other_steps = make_test(client, pid, [rid], steps=1)
+    sid = new_id(client.post(f"/projects/{pid}/sprints", data={"name": "S"}))
+    assert client.post(f"/tests/{tid}/runs", data={"sprint_id": str(sid)}).status_code == 400  # planned
+    client.post(f"/sprints/{sid}/advance", data={"to": "active"})
+    run = new_id(client.post(f"/tests/{tid}/runs", data={"sprint_id": str(sid)}))
+    assert "RUN-" in client.get(f"/runs/{run}").text
+    assert client.post(f"/runs/{run}/steps/{steps[0]}", data={"result": "maybe"}).status_code == 400
+    assert client.post(f"/runs/{run}/steps/{other_steps[0]}", data={"result": "passed"}).status_code == 400
+    assert client.get("/runs/999999").status_code == 404
+
+
+def test_sprint_page_shows_status_and_summary(client):
+    pid = make_project(client)
+    r1 = make_requirement(client, pid, "Alpha req")
+    r2 = make_requirement(client, pid, "Beta req")
+    tid, steps = make_test(client, pid, [r1], steps=1)
+    sid = new_id(client.post(f"/projects/{pid}/sprints", data={"name": "S"}))
+    client.post(f"/sprints/{sid}/requirements", data={"requirement_ids": [str(r1), str(r2)]})
+    client.post(f"/sprints/{sid}/advance", data={"to": "active"})
+    run = new_id(client.post(f"/tests/{tid}/runs", data={"sprint_id": str(sid)}))
+    client.post(f"/runs/{run}/steps/{steps[0]}", data={"result": "passed"})
+    page = client.get(f"/sprints/{sid}").text
+    assert "50% verified" in page and "no tests" in page
+    for url in (f"/epics/1", f"/projects/{pid}/requirements", f"/projects/{pid}/tests"):
+        assert client.get(url).status_code == 200

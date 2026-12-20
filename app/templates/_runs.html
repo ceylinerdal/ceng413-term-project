@@ -1,0 +1,18 @@
+{# Table of runs. Needs `runs`, and `show_test` (true adds the test column). #}
+<table>
+  <thead><tr><th>Run</th>{% if show_test %}<th>Test case</th>{% endif %}
+    <th>Started (UTC)</th><th>Sprint</th><th>Result</th><th class="num">Steps</th></tr></thead>
+  <tbody>
+  {% for run in runs %}
+    <tr>
+      <td><a class="code" href="/runs/{{ run.id }}">RUN-{{ run.id }}</a></td>
+      {% if show_test %}<td><a href="/tests/{{ run.test_case_id }}">
+        <span class="code">TC-{{ run.test_case_id }}</span> {{ run.test_title }}</a></td>{% endif %}
+      <td class="nowrap">{{ run.started_at.strftime("%Y-%m-%d %H:%M") }}</td>
+      <td>{% if run.sprint_id %}<a href="/sprints/{{ run.sprint_id }}">{{ run.sprint_name }}</a>{% else %}&ndash;{% endif %}</td>
+      <td>{{ st.test(run.status) }}</td>
+      <td class="num">{{ run.passed_count }} passed, {{ run.failed_count }} failed of {{ run.step_count }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>

@@ -2,7 +2,7 @@
 
 from fastapi import APIRouter, Form, Request
 
-from app import db
+from app import db, derive
 from app.web import TEXT_MAX, get_or_404, optional, redirect, render, required
 
 router = APIRouter()
@@ -39,7 +39,9 @@ def requirement_list(request: Request, project_id: int):
             """,
             (project_id,),
         ).fetchall()
-    return render(request, "requirements.html", project=project, requirements=requirements)
+        statuses = derive.requirement_statuses(conn, [r["id"] for r in requirements])
+    return render(request, "requirements.html", project=project,
+                  requirements=requirements, statuses=statuses)
 
 
 @router.get("/requirements/{requirement_id}")
@@ -62,8 +64,9 @@ def requirement_page(request: Request, requirement_id: int):
             """,
             (requirement_id,),
         ).fetchall()
+        info = derive.requirement_statuses(conn, [requirement_id])[requirement_id]
     return render(request, "requirement.html", requirement=requirement,
-                  criteria=criteria, test_cases=test_cases)
+                  criteria=criteria, test_cases=test_cases, info=info)
 
 
 @router.post("/requirements/{requirement_id}/edit")

@@ -84,6 +84,48 @@ CREATE TABLE IF NOT EXISTS test_steps (
     expected     TEXT NOT NULL DEFAULT ''
 );
 CREATE INDEX IF NOT EXISTS test_steps_test_case_idx ON test_steps(test_case_id);
+
+-- A sprint has its own lifecycle state (planned -> active -> closed). That is
+-- a planning fact set by the manager, not a derived test status.
+CREATE TABLE IF NOT EXISTS sprints (
+    id         BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    project_id BIGINT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+    name       TEXT NOT NULL,
+    goal       TEXT NOT NULL DEFAULT '',
+    start_date DATE,
+    end_date   DATE,
+    state      TEXT NOT NULL DEFAULT 'planned'
+               CHECK (state IN ('planned', 'active', 'closed')),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS sprints_project_idx ON sprints(project_id);
+
+CREATE TABLE IF NOT EXISTS sprint_requirements (
+    sprint_id      BIGINT NOT NULL REFERENCES sprints(id) ON DELETE CASCADE,
+    requirement_id BIGINT NOT NULL REFERENCES requirements(id) ON DELETE CASCADE,
+    PRIMARY KEY (sprint_id, requirement_id)
+);
+
+-- One execution of a test case. The newest run of a test case decides its
+-- status; older runs are the execution history.
+CREATE TABLE IF NOT EXISTS test_runs (
+    id           BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    test_case_id BIGINT NOT NULL REFERENCES test_cases(id) ON DELETE CASCADE,
+    sprint_id    BIGINT REFERENCES sprints(id) ON DELETE SET NULL,
+    started_at   TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS test_runs_test_case_idx ON test_runs(test_case_id, id DESC);
+
+-- The only thing QA enters: passed or failed per step, with an optional note.
+-- A step without a row here has not been run.
+CREATE TABLE IF NOT EXISTS step_results (
+    run_id      BIGINT NOT NULL REFERENCES test_runs(id) ON DELETE CASCADE,
+    step_id     BIGINT NOT NULL REFERENCES test_steps(id) ON DELETE CASCADE,
+    result      TEXT NOT NULL CHECK (result IN ('passed', 'failed')),
+    note        TEXT NOT NULL DEFAULT '',
+    recorded_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (run_id, step_id)
+);
 """
 
 # Any fixed number: it names the Postgres advisory lock used while creating

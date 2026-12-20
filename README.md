@@ -8,9 +8,9 @@ the requirement and the sprint show the new status right away.
 Product rules and the FR-01..FR-24 list are in [PRODUCT.md](PRODUCT.md).
 The technical overview is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-> Status: Phase 2 of 4. Projects, epics, requirements with acceptance
-> criteria, and test cases with ordered steps work. Sprints, test execution
-> and live status arrive in phases 3–4.
+> Status: Phase 3 of 4. Projects, epics, requirements, test cases with steps,
+> sprints, test runs with step results, derived status and execution history
+> work. The live sprint board, filters, copy and demo data arrive in phase 4.
 
 ## Run locally
 

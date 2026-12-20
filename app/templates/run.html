@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% import "_status.html" as st %}
+{% block title %}RUN-{{ run.id }} {{ run.test_title }}{% endblock %}
+{% block crumbs %}
+<a href="/">Projects</a> &rsaquo;
+<a href="/projects/{{ run.project_id }}">{{ run.project_name }}</a> &rsaquo;
+<a href="/tests/{{ run.test_case_id }}">TC-{{ run.test_case_id }}</a> &rsaquo; RUN-{{ run.id }}
+{% endblock %}
+{% block content %}
+<h1><span class="code">RUN-{{ run.id }}</span> {{ run.test_title }} {{ st.test(run_status) }}</h1>
+<p class="muted">Started {{ run.started_at.strftime("%Y-%m-%d %H:%M") }} UTC
+  {% if run.sprint_id %}&middot; sprint <a href="/sprints/{{ run.sprint_id }}">{{ run.sprint_name }}</a>{% endif %}</p>
+{% if not is_latest %}
+<p class="note warn">This is an older run. Only the newest run decides the status of the test case.</p>
+{% endif %}
+{% if run.preconditions %}
+<p><strong>Preconditions:</strong> <span class="pre">{{ run.preconditions }}</span></p>
+{% endif %}
+
+<table class="steps">
+  <thead><tr><th class="num">#</th><th>Action</th><th>Expected result</th><th>Result</th><th>Set result</th></tr></thead>
+  <tbody>
+  {% for s in steps %}
+    <tr id="step-{{ s.id }}">
+      <td class="num">{{ s.position }}</td>
+      <td class="pre">{{ s.action }}</td>
+      <td class="pre">{{ s.expected }}</td>
+      <td>{% if s.result %}<span class="badge st-{{ s.result }}">{{ s.result }}</span>
+          {% else %}<span class="badge st-not_run">not run</span>{% endif %}</td>
+      <td>
+        <form method="post" action="/runs/{{ run.id }}/steps/{{ s.id }}">
+          <input name="note" maxlength="5000" value="{{ s.note or '' }}"
+                 placeholder="Evidence note (optional)">
+          <button type="submit" name="result" value="passed" class="pass">Pass</button>
+          <button type="submit" name="result" value="failed" class="fail">Fail</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+<p><a href="/tests/{{ run.test_case_id }}">Back to the test case</a>
+  {% if run.sprint_id %}&middot; <a href="/sprints/{{ run.sprint_id }}">Back to the sprint</a>{% endif %}</p>
+{% endblock %}

@@ -59,3 +59,24 @@ One short entry per phase: tool, task, what changed, one mistake the AI made.
   `test_test_case_needs_a_requirement_of_the_same_project` covers it. It also
   forgot to update the Phase 1 home page test after changing the page title;
   pytest caught that.
+
+## Phase 3 — sprints, test execution, derived status, history
+
+- **Tool:** Claude Code with the VibeHub MCP connector; local Postgres 16.6 in
+  Docker for tests.
+- **Task:** FR-14..21 and FR-24: sprints with states, test runs, step results
+  with an evidence note, derived test and requirement status, execution
+  history.
+- **What we changed:** Added `app/status.py` (pure status rules) with
+  table-driven tests in `tests/test_status.py`, `app/derive.py` (reads rows and
+  calls `status.py`), routers `sprints.py` and `runs.py`, four new tables
+  (`sprints`, `sprint_requirements`, `test_runs`, `step_results`), new
+  templates, and status labels on the existing pages.
+- **Mistake the AI made:** It named the status functions `test_status` and
+  `test_label`. pytest treats any function whose name starts with `test_` as a
+  test when it is imported by name into a test file, so the test file must use
+  `status.test_status(...)` and never `from app.status import test_status`.
+  This is a trap for the next change, not a bug today. It also decided two
+  rules on its own instead of asking first: tests can only be run inside an
+  *active* sprint, and a closed sprint cannot be edited. Both are listed for
+  the student to confirm.

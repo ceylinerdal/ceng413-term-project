@@ -10,7 +10,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app import db
-from app.routers import projects, requirements, tests
+from app.routers import projects, requirements, runs, sprints, tests
 from app.web import BASE_DIR, render
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s %(message)s")
@@ -101,3 +101,5 @@ def database_unreachable(request: Request, exc: psycopg.OperationalError) -> HTM
 app.include_router(projects.router)
 app.include_router(requirements.router)
 app.include_router(tests.router)
+app.include_router(sprints.router)
+app.include_router(runs.router)
