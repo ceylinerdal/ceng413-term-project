@@ -16,5 +16,5 @@
 <div id="board" data-live-url="/sprints/{{ sprint.id }}/board/live" data-interval="3000">
   {% include "_board.html" %}
 </div>
-<script src="/static/board.js"></script>
+<script src="/static/board.js?v={{ static_version }}"></script>
 {% endblock %}

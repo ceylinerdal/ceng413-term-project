@@ -121,3 +121,11 @@ One short entry per phase: tool, task, what changed, one mistake the AI made.
   text was somewhere in the HTML. It was found only by looking at the page in a
   browser. Fixed in the template, with two regression tests that check the
   sections are in the body and that no page title contains HTML.
+- **Second mistake, found right after the deploy:** the platform's edge cache
+  keeps `/static/style.css` for 4 hours, and it was still serving the Phase 1
+  file. So on the live site the Phase 2, 3 and 4 pages had been shown with the
+  tiny Phase 1 stylesheet. The AI had only checked that the file answered 200,
+  never its content, and had looked at the pages only on the local server.
+  Fixed by adding a version to the static file addresses (`?v=...` in
+  `base.html` and `board.html`), which must be changed with every CSS or JS
+  change.

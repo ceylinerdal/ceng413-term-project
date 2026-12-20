@@ -405,7 +405,7 @@ def test_board_moves_a_requirement_when_a_step_fails(client):
     assert column_of_card() == "verified"
 
     page = client.get(f"/sprints/{sid}/board").text
-    assert "/static/board.js" in page and f'data-live-url="/sprints/{sid}/board/live"' in page
+    assert "/static/board.js?v=" in page and "/static/style.css?v=" in page and f'data-live-url="/sprints/{sid}/board/live"' in page
     assert client.get("/sprints/999999/board/live").status_code == 404
     assert client.get("/static/board.js").status_code == 200
 
