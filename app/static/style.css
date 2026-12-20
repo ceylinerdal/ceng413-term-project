@@ -334,7 +334,7 @@ table.steps button.pass, table.steps button.fail { min-width: 5rem; margin-right
   text-align: center;
 }
 .board-metrics div { background: var(--bg); border-radius: 8px; padding: 0.45rem 0.3rem; }
-.board-metrics dt { color: var(--muted); font-size: 0.72em; overflow-wrap: anywhere; }
+.board-metrics dt { color: var(--muted); font-size: 0.85em; font-weight: 600; overflow-wrap: anywhere; }
 .board-metrics dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
 .steps-scroll { overflow-x: auto; border-radius: var(--radius); }
 .steps-scroll:focus-visible { outline: 3px solid #f2a900; outline-offset: 2px; }
@@ -367,4 +367,6 @@ table.steps .result-actions button { margin: 0; }
   .card { padding: 0.9rem 1.1rem; margin: 0.9rem; }
   .card .badge { font-size: 1.05rem; }
   .bar { height: 1.2rem; }
+  .board-metrics dt { font-size: 0.9em; }
+  .board-metrics dd { font-size: 1.3em; }
 }

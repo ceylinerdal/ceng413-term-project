@@ -129,3 +129,22 @@ One short entry per phase: tool, task, what changed, one mistake the AI made.
   Fixed by adding a version to the static file addresses (`?v=...` in
   `base.html` and `board.html`), which must be changed with every CSS or JS
   change.
+
+## Teammate UI change — board summary and run page
+
+- **Who / tool:** Dilara wrote this change on the branch
+  `ui/dilara-sprint-board` (commit `06a2edd`). *(Dilara: please note here
+  which tool you used, if any.)* Claude Code reviewed it and merged it.
+- **Task:** Improve the sprint board summary and the test run page. Visual
+  only: `style.css`, `_board.html`, `run.html`, `base.html`.
+- **What we changed:** The board summary is now a large "% verified" figure
+  with four metric boxes; the evidence note has a visible label; Pass / Fail
+  sit side by side; the steps table scrolls sideways on narrow screens; darker
+  top bar and rounder corners. After the merge, Claude Code made the metric
+  labels larger for projector use and changed the static file version.
+- **Review:** 77 tests passed on the branch; the board and run page were
+  looked at in a browser at laptop, phone and 1920x1080 sizes.
+- **Mistake the AI made:** In the review it reported the live update as
+  working after only seeing the "Last checked" time advance. It did not fail a
+  step and watch the card move on this branch; that is covered by an automated
+  test, not by a visual check.
