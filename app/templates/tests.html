@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Test cases &middot; {{ project.name }}{% endblock %}
+{% block crumbs %}
+<a href="/">Projects</a> &rsaquo;
+<a href="/projects/{{ project.id }}">{{ project.name }}</a> &rsaquo; Test cases
+{% endblock %}
+{% block content %}
+<h1>Test cases</h1>
+<p class="tabs">
+  <a href="/projects/{{ project.id }}">Epics</a>
+  <a href="/projects/{{ project.id }}/requirements">All requirements</a>
+</p>
+
+{% if test_cases %}
+<table>
+  <thead><tr><th>ID</th><th>Test case</th><th>Requirements</th><th class="num">Steps</th></tr></thead>
+  <tbody>
+  {% for t in test_cases %}
+    <tr>
+      <td class="code">TC-{{ t.id }}</td>
+      <td><a href="/tests/{{ t.id }}">{{ t.title }}</a></td>
+      <td>{% for rid in t.requirement_ids %}<a class="code" href="/requirements/{{ rid }}">REQ-{{ rid }}</a> {% endfor %}</td>
+      <td class="num">{{ t.step_count }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="note">No test cases yet.</p>
+{% endif %}
+
+<section class="panel" id="new">
+  <h2>New test case</h2>
+  {% if requirements %}
+  <form method="post" action="/projects/{{ project.id }}/tests">
+    <label>Title <input name="title" required maxlength="200"></label>
+    <label>Preconditions <textarea name="preconditions" rows="2" maxlength="5000"></textarea></label>
+    <fieldset>
+      <legend>Requirements this test covers (one or more)</legend>
+      {% for r in requirements %}
+      <label class="check">
+        <input type="checkbox" name="requirement_ids" value="{{ r.id }}"
+               {% if r.id == preselected %}checked{% endif %}>
+        <span class="code">REQ-{{ r.id }}</span> {{ r.title }}
+        <span class="muted">({{ r.epic_title }})</span>
+      </label>
+      {% endfor %}
+    </fieldset>
+    <button type="submit">Create test case</button>
+  </form>
+  {% else %}
+  <p class="note">Add a requirement first: a test case must be linked to at least one.</p>
+  {% endif %}
+</section>
+{% endblock %}

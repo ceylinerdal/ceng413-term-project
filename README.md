@@ -8,8 +8,9 @@ the requirement and the sprint show the new status right away.
 Product rules and the FR-01..FR-24 list are in [PRODUCT.md](PRODUCT.md).
 The technical overview is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-> Status: Phase 1 (skeleton, health endpoints, container image). Features
-> arrive in phases 2–4.
+> Status: Phase 2 of 4. Projects, epics, requirements with acceptance
+> criteria, and test cases with ordered steps work. Sprints, test execution
+> and live status arrive in phases 3–4.
 
 ## Run locally
 
@@ -25,6 +26,17 @@ python -m app
 Then open http://localhost:8080. Without `DATABASE_URL` the app starts and
 `/readyz` answers 200, but no data pages are available.
 
+To use it with data, start a throwaway local Postgres (no password, reachable
+only from this machine) and point the app at it:
+
+```
+docker run -d --name tracker-pg -e POSTGRES_HOST_AUTH_METHOD=trust -p 127.0.0.1:55432:5432 postgres:16.6
+set DATABASE_URL=postgresql://postgres@127.0.0.1:55432/postgres     # Windows cmd
+python -m app
+```
+
+The tables are created automatically at startup.
+
 ## Environment variables
 
 | Name | Default | Purpose |
@@ -36,6 +48,15 @@ Then open http://localhost:8080. Without `DATABASE_URL` the app starts and
 ## Run the tests
 
 ```
+pytest
+```
+
+This runs the unit tests and skips the page tests that need a database. To run
+everything, point `TEST_DATABASE_URL` at a throwaway Postgres (for example the
+container above). **Every table in that database is dropped before each test.**
+
+```
+set TEST_DATABASE_URL=postgresql://postgres@127.0.0.1:55432/postgres
 pytest
 ```
 

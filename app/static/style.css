@@ -53,3 +53,105 @@ h1 { font-size: 1.5rem; margin: 0 0 0.75rem; }
 }
 .note.ok { border-left-color: var(--ok); }
 .note.warn { border-left-color: var(--warn); }
+
+/* --- Phase 2: lists, forms, tables ---------------------------------------- */
+h2 { font-size: 1.15rem; margin: 1.5rem 0 0.5rem; }
+.muted { color: var(--muted); }
+.pre { white-space: pre-wrap; }
+.code { font-family: ui-monospace, Consolas, monospace; font-size: 0.9em; color: var(--muted); }
+.nowrap { white-space: nowrap; }
+.note.bad { border-left-color: var(--bad); }
+
+.crumbs { font-size: 0.9rem; color: var(--muted); margin-bottom: 0.75rem; min-height: 1.2rem; }
+
+.tabs a {
+  display: inline-block;
+  margin-right: 0.5rem;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--panel);
+  text-decoration: none;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--panel);
+  border: 1px solid var(--border);
+}
+th, td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.5rem 0.7rem;
+  border-bottom: 1px solid var(--border);
+}
+th { font-size: 0.85rem; color: var(--muted); font-weight: 600; }
+th.num, td.num { text-align: right; width: 1%; white-space: nowrap; }
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0.75rem 1rem;
+  margin: 1rem 0;
+}
+.panel h2 { margin-top: 0; }
+summary { cursor: pointer; color: var(--accent); }
+
+form label { display: block; margin: 0.5rem 0; font-weight: 600; font-size: 0.9rem; }
+input:not([type=checkbox]):not([type=hidden]), textarea, select {
+  display: block;
+  width: 100%;
+  margin-top: 0.2rem;
+  padding: 0.4rem 0.5rem;
+  font: inherit;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: #fff;
+}
+select { width: auto; }
+fieldset { border: 1px solid var(--border); border-radius: 4px; margin: 0.5rem 0; }
+legend { font-size: 0.9rem; font-weight: 600; }
+label.check { font-weight: 400; margin: 0.25rem 0; }
+
+button {
+  font: inherit;
+  padding: 0.4rem 0.9rem;
+  margin-top: 0.4rem;
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  background: var(--accent);
+  color: #fff;
+  cursor: pointer;
+}
+button.secondary { background: var(--panel); color: var(--text); border-color: var(--border); }
+button.small { padding: 0.1rem 0.5rem; margin-top: 0; }
+button.link {
+  background: none; border: none; color: var(--accent);
+  padding: 0; margin: 0 0 0 0.5rem; text-decoration: underline; font-size: 0.85rem;
+}
+button:disabled { opacity: 0.4; cursor: default; }
+form.inline { display: inline; }
+form.row { display: flex; gap: 0.5rem; align-items: center; }
+form.row input { margin-top: 0; }
+form.row button { margin-top: 0; white-space: nowrap; }
+
+.badge {
+  display: inline-block;
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--muted);
+  vertical-align: middle;
+}
+.badge.prio1 { color: var(--bad); border-color: var(--bad); }
+.badge.prio2 { color: var(--warn); border-color: var(--warn); }
+.badge.prio3 { color: var(--muted); }
+
+ol.criteria { background: var(--panel); border: 1px solid var(--border); border-radius: 4px;
+              padding: 0.6rem 0.6rem 0.6rem 2.2rem; }
+ol.criteria li { margin: 0.25rem 0; }

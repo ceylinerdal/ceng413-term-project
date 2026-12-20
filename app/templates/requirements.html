@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Requirements &middot; {{ project.name }}{% endblock %}
+{% block crumbs %}
+<a href="/">Projects</a> &rsaquo;
+<a href="/projects/{{ project.id }}">{{ project.name }}</a> &rsaquo; Requirements
+{% endblock %}
+{% block content %}
+<h1>Requirements</h1>
+<p class="tabs">
+  <a href="/projects/{{ project.id }}">Epics</a>
+  <a href="/projects/{{ project.id }}/tests">Test cases</a>
+</p>
+
+{% if requirements %}
+<table>
+  <thead><tr><th>ID</th><th>Requirement</th><th>Epic</th><th class="num">Test cases</th></tr></thead>
+  <tbody>
+  {% for r in requirements %}
+    <tr>
+      <td class="code">REQ-{{ r.id }}</td>
+      <td><a href="/requirements/{{ r.id }}">{{ r.title }}</a></td>
+      <td><span class="badge prio{{ r.epic_priority }}">{{ PRIORITIES[r.epic_priority] }}</span>
+          <a href="/epics/{{ r.epic_id }}">{{ r.epic_title }}</a></td>
+      <td class="num">{{ r.test_count }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="note">No requirements yet. Open an epic to add one.</p>
+{% endif %}
+{% endblock %}

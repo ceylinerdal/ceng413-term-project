@@ -1,14 +1,45 @@
 {% extends "base.html" %}
-{% block title %}Tracker{% endblock %}
+{% block title %}Projects{% endblock %}
 {% block content %}
-<h1>Requirements, Sprint and Test Tracker</h1>
-<p>One shared picture for the manager, the business analyst and the QA analyst:
+<h1>Projects</h1>
+<p class="muted">One shared picture for the manager, the business analyst and the QA analyst:
    epic &rarr; requirement &rarr; test case &rarr; step &rarr; result.</p>
 
-{% if database_configured %}
-  <p class="note ok">Database is configured.</p>
-{% else %}
+{% if not database_configured %}
   <p class="note warn">No database is configured yet (DATABASE_URL is not set).
      Projects will appear here once the Postgres component is linked.</p>
+{% else %}
+
+  {% if projects %}
+  <table>
+    <thead><tr><th>Project</th><th>Description</th><th class="num">Epics</th></tr></thead>
+    <tbody>
+    {% for p in projects %}
+      <tr>
+        <td><a href="/projects/{{ p.id }}">{{ p.name }}</a>
+            {% if p.archived_at %}<span class="badge grey">archived</span>{% endif %}</td>
+        <td>{{ p.description }}</td>
+        <td class="num">{{ p.epic_count }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="note">No projects yet. Create the first one below.</p>
+  {% endif %}
+
+  <p class="muted">
+    {% if show_archived %}<a href="/">Hide archived projects</a>
+    {% else %}<a href="/?show_archived=1">Show archived projects</a>{% endif %}
+  </p>
+
+  <section class="panel">
+    <h2>New project</h2>
+    <form method="post" action="/projects">
+      <label>Name <input name="name" required maxlength="200"></label>
+      <label>Description <textarea name="description" rows="2" maxlength="5000"></textarea></label>
+      <button type="submit">Create project</button>
+    </form>
+  </section>
 {% endif %}
 {% endblock %}

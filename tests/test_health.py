@@ -33,4 +33,4 @@ def test_home_page_renders(monkeypatch):
     monkeypatch.setattr(db, "is_configured", lambda: False)
     response = client.get("/")
     assert response.status_code == 200
-    assert "Tracker" in response.text
+    assert "No database is configured yet" in response.text

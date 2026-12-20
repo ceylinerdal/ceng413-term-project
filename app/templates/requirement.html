@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}REQ-{{ requirement.id }} {{ requirement.title }}{% endblock %}
+{% block crumbs %}
+<a href="/">Projects</a> &rsaquo;
+<a href="/projects/{{ requirement.project_id }}">{{ requirement.project_name }}</a> &rsaquo;
+<a href="/epics/{{ requirement.epic_id }}">{{ requirement.epic_title }}</a> &rsaquo;
+REQ-{{ requirement.id }}
+{% endblock %}
+{% block content %}
+<h1><span class="code">REQ-{{ requirement.id }}</span> {{ requirement.title }}</h1>
+{% if requirement.description %}<p class="pre">{{ requirement.description }}</p>{% endif %}
+
+<details class="panel">
+  <summary>Edit requirement</summary>
+  <form method="post" action="/requirements/{{ requirement.id }}/edit">
+    <label>Title <input name="title" required maxlength="200" value="{{ requirement.title }}"></label>
+    <label>Description <textarea name="description" rows="3" maxlength="5000">{{ requirement.description }}</textarea></label>
+    <button type="submit">Save</button>
+  </form>
+</details>
+
+<h2>Acceptance criteria</h2>
+{% if criteria %}
+<ol class="criteria">
+  {% for c in criteria %}
+  <li>
+    <span class="pre">{{ c.text }}</span>
+    <form method="post" action="/criteria/{{ c.id }}/delete" class="inline">
+      <button type="submit" class="link" title="Remove this criterion">remove</button>
+    </form>
+  </li>
+  {% endfor %}
+</ol>
+{% else %}
+<p class="note">No acceptance criteria yet.</p>
+{% endif %}
+<form method="post" action="/requirements/{{ requirement.id }}/criteria" class="row">
+  <input name="text" required maxlength="5000" placeholder="Given ... when ... then ...">
+  <button type="submit">Add criterion</button>
+</form>
+
+<h2>Linked test cases</h2>
+{% if test_cases %}
+<table>
+  <thead><tr><th>ID</th><th>Test case</th><th class="num">Steps</th></tr></thead>
+  <tbody>
+  {% for t in test_cases %}
+    <tr>
+      <td class="code">TC-{{ t.id }}</td>
+      <td><a href="/tests/{{ t.id }}">{{ t.title }}</a></td>
+      <td class="num">{{ t.step_count }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="note">No test cases are linked to this requirement yet.</p>
+{% endif %}
+<p><a href="/projects/{{ requirement.project_id }}/tests?requirement_id={{ requirement.id }}#new">
+  Write a test case for this requirement</a></p>
+{% endblock %}

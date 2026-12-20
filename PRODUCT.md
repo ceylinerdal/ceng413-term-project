@@ -35,20 +35,20 @@ Login and roles, file attachments, AI features.
 
 Status: `done` = implemented and mapped to code, `planned` = not built yet.
 
-| # | Requirement | Phase | Status | Code |
+| # | Requirement | Phase | Status | Code (under `app/`) |
 |---|---|---|---|---|
-| FR-01 | Create a project | 2 | planned | |
-| FR-02 | Edit and archive a project | 2 | planned | |
-| FR-03 | Create and edit epics with a priority | 2 | planned | |
-| FR-04 | Archive an epic; epics listed by priority | 2 | planned | |
-| FR-05 | Create a requirement under an epic | 2 | planned | |
-| FR-06 | Edit a requirement; add and remove acceptance criteria | 2 | planned | |
+| FR-01 | Create a project | 2 | done | `routers/projects.py` `create_project`, `home` |
+| FR-02 | Edit and archive a project | 2 | done | `routers/projects.py` `edit_project`, `archive_project`, `unarchive_project` |
+| FR-03 | Create and edit epics with a priority | 2 | done | `routers/projects.py` `create_epic`, `edit_epic`; `web.py` `priority` |
+| FR-04 | Archive an epic; epics listed by priority | 2 | done | `routers/projects.py` `archive_epic`, `project_page` (ORDER BY priority) |
+| FR-05 | Create a requirement under an epic | 2 | done | `routers/requirements.py` `create_requirement` |
+| FR-06 | Edit a requirement; add and remove acceptance criteria | 2 | done | `routers/requirements.py` `edit_requirement`, `add_criterion`, `delete_criterion` |
 | FR-07 | Filter requirements (epic, status, text) | 4 | planned | |
-| FR-08 | See the test cases linked to a requirement | 2 | planned | |
-| FR-09 | Create a test case linked to one or more requirements | 2 | planned | |
-| FR-10 | Edit a test case and its requirement links | 2 | planned | |
-| FR-11 | Add, edit and delete ordered steps | 2 | planned | |
-| FR-12 | Reorder steps | 2 | planned | |
+| FR-08 | See the test cases linked to a requirement | 2 | done | `routers/requirements.py` `requirement_page` |
+| FR-09 | Create a test case linked to one or more requirements | 2 | done | `routers/tests.py` `create_test`, `set_links` |
+| FR-10 | Edit a test case and its requirement links | 2 | done | `routers/tests.py` `edit_test`, `set_links` |
+| FR-11 | Add, edit and delete ordered steps | 2 | done | `routers/tests.py` `add_step`, `edit_step`, `delete_step` |
+| FR-12 | Reorder steps | 2 | done | `routers/tests.py` `move_step`; `ordering.py` `move` |
 | FR-13 | Copy a test case with its steps | 4 | planned | |
 | FR-14 | Create a sprint | 3 | planned | |
 | FR-15 | Add requirements to a sprint | 3 | planned | |

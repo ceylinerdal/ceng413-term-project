@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}TC-{{ test_case.id }} {{ test_case.title }}{% endblock %}
+{% block crumbs %}
+<a href="/">Projects</a> &rsaquo;
+<a href="/projects/{{ test_case.project_id }}">{{ test_case.project_name }}</a> &rsaquo;
+<a href="/projects/{{ test_case.project_id }}/tests">Test cases</a> &rsaquo;
+TC-{{ test_case.id }}
+{% endblock %}
+{% block content %}
+<h1><span class="code">TC-{{ test_case.id }}</span> {{ test_case.title }}</h1>
+{% if test_case.preconditions %}
+<p><strong>Preconditions:</strong> <span class="pre">{{ test_case.preconditions }}</span></p>
+{% endif %}
+
+<p><strong>Covers:</strong>
+  {% for r in linked %}
+  <a href="/requirements/{{ r.id }}"><span class="code">REQ-{{ r.id }}</span> {{ r.title }}</a>{% if not loop.last %}, {% endif %}
+  {% endfor %}
+</p>
+
+<details class="panel">
+  <summary>Edit test case and requirement links</summary>
+  <form method="post" action="/tests/{{ test_case.id }}/edit">
+    <label>Title <input name="title" required maxlength="200" value="{{ test_case.title }}"></label>
+    <label>Preconditions <textarea name="preconditions" rows="2" maxlength="5000">{{ test_case.preconditions }}</textarea></label>
+    <fieldset>
+      <legend>Requirements this test covers (one or more)</legend>
+      {% for r in requirements %}
+      <label class="check">
+        <input type="checkbox" name="requirement_ids" value="{{ r.id }}"
+               {% if r.id in linked_ids %}checked{% endif %}>
+        <span class="code">REQ-{{ r.id }}</span> {{ r.title }}
+        <span class="muted">({{ r.epic_title }})</span>
+      </label>
+      {% endfor %}
+    </fieldset>
+    <button type="submit">Save</button>
+  </form>
+</details>
+
+<h2>Steps</h2>
+{% if steps %}
+<table class="steps">
+  <thead><tr><th class="num">#</th><th>Action</th><th>Expected result</th><th>Order</th><th></th></tr></thead>
+  <tbody>
+  {% for s in steps %}
+    <tr>
+      <td class="num">{{ s.position }}</td>
+      <td class="pre">{{ s.action }}</td>
+      <td class="pre">{{ s.expected }}</td>
+      <td class="nowrap">
+        <form method="post" action="/steps/{{ s.id }}/move" class="inline">
+          <input type="hidden" name="direction" value="up">
+          <button type="submit" class="small" title="Move up" {% if loop.first %}disabled{% endif %}>&uarr;</button>
+        </form>
+        <form method="post" action="/steps/{{ s.id }}/move" class="inline">
+          <input type="hidden" name="direction" value="down">
+          <button type="submit" class="small" title="Move down" {% if loop.last %}disabled{% endif %}>&darr;</button>
+        </form>
+      </td>
+      <td>
+        <details>
+          <summary>edit</summary>
+          <form method="post" action="/steps/{{ s.id }}/edit">
+            <label>Action <textarea name="action" rows="2" required maxlength="5000">{{ s.action }}</textarea></label>
+            <label>Expected result <textarea name="expected" rows="2" maxlength="5000">{{ s.expected }}</textarea></label>
+            <button type="submit">Save step</button>
+          </form>
+          <form method="post" action="/steps/{{ s.id }}/delete">
+            <button type="submit" class="secondary">Delete step</button>
+          </form>
+        </details>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="note">No steps yet. Add the first one below.</p>
+{% endif %}
+
+<section class="panel">
+  <h2>Add step</h2>
+  <form method="post" action="/tests/{{ test_case.id }}/steps">
+    <label>Action <textarea name="action" rows="2" required maxlength="5000"></textarea></label>
+    <label>Expected result <textarea name="expected" rows="2" maxlength="5000"></textarea></label>
+    <button type="submit">Add step</button>
+  </form>
+</section>
+{% endblock %}

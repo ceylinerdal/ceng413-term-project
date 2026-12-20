@@ -11,6 +11,7 @@
     <a class="brand" href="/">Requirements &middot; Sprints &middot; Tests</a>
   </header>
   <main class="container">
+    <nav class="crumbs">{% block crumbs %}{% endblock %}</nav>
     {% block content %}{% endblock %}
   </main>
 </body>

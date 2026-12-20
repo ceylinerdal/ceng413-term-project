@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}{{ epic.title }}{% endblock %}
+{% block crumbs %}
+<a href="/">Projects</a> &rsaquo;
+<a href="/projects/{{ epic.project_id }}">{{ epic.project_name }}</a> &rsaquo; {{ epic.title }}
+{% endblock %}
+{% block content %}
+<h1>{{ epic.title }}
+  <span class="badge prio{{ epic.priority }}">{{ PRIORITIES[epic.priority] }} priority</span>
+  {% if epic.archived_at %}<span class="badge grey">archived</span>{% endif %}</h1>
+{% if epic.description %}<p class="pre">{{ epic.description }}</p>{% endif %}
+
+<details class="panel">
+  <summary>Edit or archive epic</summary>
+  <form method="post" action="/epics/{{ epic.id }}/edit">
+    <label>Title <input name="title" required maxlength="200" value="{{ epic.title }}"></label>
+    <label>Description <textarea name="description" rows="2" maxlength="5000">{{ epic.description }}</textarea></label>
+    <label>Priority
+      <select name="priority">
+        {% for value, label in PRIORITIES.items() %}
+        <option value="{{ value }}" {% if value == epic.priority %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <button type="submit">Save</button>
+  </form>
+  {% if epic.archived_at %}
+  <form method="post" action="/epics/{{ epic.id }}/unarchive">
+    <button type="submit" class="secondary">Restore epic</button>
+  </form>
+  {% else %}
+  <form method="post" action="/epics/{{ epic.id }}/archive">
+    <button type="submit" class="secondary">Archive epic</button>
+  </form>
+  {% endif %}
+</details>
+
+<h2>Requirements</h2>
+{% if requirements %}
+<table>
+  <thead><tr><th>ID</th><th>Requirement</th>
+    <th class="num">Acceptance criteria</th><th class="num">Test cases</th></tr></thead>
+  <tbody>
+  {% for r in requirements %}
+    <tr>
+      <td class="code">REQ-{{ r.id }}</td>
+      <td><a href="/requirements/{{ r.id }}">{{ r.title }}</a></td>
+      <td class="num">{{ r.criteria_count }}</td>
+      <td class="num">{{ r.test_count }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="note">No requirements yet.</p>
+{% endif %}
+
+<section class="panel">
+  <h2>New requirement</h2>
+  <form method="post" action="/epics/{{ epic.id }}/requirements">
+    <label>Title <input name="title" required maxlength="200"></label>
+    <label>Description <textarea name="description" rows="3" maxlength="5000"></textarea></label>
+    <button type="submit">Add requirement</button>
+  </form>
+</section>
+{% endblock %}

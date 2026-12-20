@@ -39,3 +39,23 @@ One short entry per phase: tool, task, what changed, one mistake the AI made.
   sample does, and did not check what pip itself bundles. Because Docker was
   not running locally, the image was never built or inspected before the first
   platform build, so the problem only showed up in the platform scan.
+
+## Phase 2 — Postgres, projects, epics, requirements, test cases and steps
+
+- **Tool:** Claude Code with the VibeHub MCP connector; local Postgres 16.6 in
+  Docker for tests.
+- **Task:** Schema created at startup, and the pages for FR-01..06 and
+  FR-08..12.
+- **What we changed:** `app/db.py` now holds the schema and `ensure_schema()`.
+  Added `app/web.py` (shared helpers), `app/ordering.py` (step reordering),
+  three routers under `app/routers/`, eight templates, more CSS, and tests
+  (`tests/test_ordering.py`, `tests/test_pages_db.py`). Test cases link to
+  several requirements through the join table `test_case_requirements`.
+- **Mistake the AI made:** The first version of "create test case" only
+  checked that the form sent at least one requirement id. If every id belonged
+  to another project, the insert matched nothing and a test case with no
+  requirement was saved. Fixed in `set_links` by checking the number of
+  inserted rows and raising an error, which rolls the transaction back;
+  `test_test_case_needs_a_requirement_of_the_same_project` covers it. It also
+  forgot to update the Phase 1 home page test after changing the page title;
+  pytest caught that.
