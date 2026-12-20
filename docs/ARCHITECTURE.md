@@ -31,7 +31,7 @@ Browser ──HTTP──> FastAPI app (uvicorn, port 8080) ──psycopg 3──
 | State | None in the process or on disk; everything is in Postgres |
 | Database | VibeHub Postgres component; `DATABASE_URL` is injected when it is linked |
 | User | UID 65532 (non-root) |
-| Resources | Platform advisory starting points: CPU 50m request / 500m limit, memory 64Mi request / 512Mi limit. Set in the service settings, not in this repo |
+| Resources | Set in the VibeHub service settings, not in this repo. Running values (release 20261220.2): CPU 10m request / 300m limit, memory 175Mi request / 350Mi limit. The platform's advisory starting point for a backend is CPU 50m / 500m, memory 64Mi / 512Mi |
 
 ## Environment variables
 
