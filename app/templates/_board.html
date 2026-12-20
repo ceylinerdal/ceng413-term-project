@@ -1,12 +1,18 @@
 {# Inner part of the sprint board. Rendered in board.html and again, alone,
    by /sprints/<id>/board/live for the polling script. #}
 {% import "_status.html" as st %}
-<p class="summary">
-  {{ st.sprint(sprint.state) }}
-  <strong>{{ summary.percent_verified }}% verified</strong> &middot;
-  {{ summary.verified }} verified &middot; {{ summary.failed }} failed &middot;
-  {{ summary.waiting }} waiting &middot; {{ summary.total }} requirements
-</p>
+<div class="summary board-summary">
+  <div class="board-progress">
+    {{ st.sprint(sprint.state) }}
+    <strong>{{ summary.percent_verified }}% verified</strong>
+  </div>
+  <dl class="board-metrics">
+    <div><dt>Requirements</dt><dd>{{ summary.total }}</dd></div>
+    <div><dt>Verified</dt><dd>{{ summary.verified }}</dd></div>
+    <div><dt>Failed</dt><dd>{{ summary.failed }}</dd></div>
+    <div><dt>Waiting</dt><dd>{{ summary.waiting }}</dd></div>
+  </dl>
+</div>
 {% if summary.total %}
 <div class="bar" role="img"
      aria-label="{{ summary.verified }} verified, {{ summary.failed }} failed, {{ summary.waiting }} waiting">
@@ -32,7 +38,7 @@
       {% endfor %}
     </article>
     {% else %}
-    <p class="muted">Nothing here.</p>
+    <p class="muted">No requirements with this status.</p>
     {% endfor %}
   </section>
   {% endfor %}

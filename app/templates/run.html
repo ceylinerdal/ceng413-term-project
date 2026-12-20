@@ -17,6 +17,7 @@
 <p><strong>Preconditions:</strong> <span class="pre">{{ run.preconditions }}</span></p>
 {% endif %}
 
+<div class="steps-scroll" role="region" aria-label="Test steps" tabindex="0">
 <table class="steps">
   <thead><tr><th class="num">#</th><th>Action</th><th>Expected result</th><th>Result</th><th>Set result</th></tr></thead>
   <tbody>
@@ -29,16 +30,21 @@
           {% else %}<span class="badge st-not_run">not run</span>{% endif %}</td>
       <td>
         <form method="post" action="/runs/{{ run.id }}/steps/{{ s.id }}">
+          <label>Evidence note <span class="muted">(optional)</span>
           <input name="note" maxlength="5000" value="{{ s.note or '' }}"
-                 placeholder="Evidence note (optional)">
+                 placeholder="What did you observe?">
+          </label>
+          <div class="result-actions">
           <button type="submit" name="result" value="passed" class="pass">Pass</button>
           <button type="submit" name="result" value="failed" class="fail">Fail</button>
+          </div>
         </form>
       </td>
     </tr>
   {% endfor %}
   </tbody>
 </table>
+</div>
 <p><a href="/tests/{{ run.test_case_id }}">Back to the test case</a>
   {% if run.sprint_id %}&middot; <a href="/sprints/{{ run.sprint_id }}">Back to the sprint</a>{% endif %}</p>
 {% endblock %}

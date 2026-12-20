@@ -4,18 +4,18 @@
 
 /* 1. Design tokens --------------------------------------------------------- */
 :root {
-  --bg: #f3f5f8;
+  --bg: #f4f6fb;
   --panel: #ffffff;
   --text: #17202b;
   --muted: #55606e;
   --border: #d5dbe3;
-  --accent: #1f4f9c;
-  --accent-dark: #173d7a;
+  --accent: #334bc1;
+  --accent-dark: #253998;
   --ok: #17663d;        --ok-soft: #e1f3e8;
   --bad: #b3261e;       --bad-soft: #fbe6e4;
   --wait: #4a5564;      --wait-soft: #e7eaee;
   --warn: #8a5a00;      --warn-soft: #fdf1d8;
-  --radius: 8px;
+  --radius: 12px;
   --shadow: 0 1px 2px rgba(23, 32, 43, 0.08);
 }
 
@@ -42,7 +42,7 @@ p { margin: 0.6rem 0; }
 
 /* 3. Layout ---------------------------------------------------------------- */
 .topbar {
-  background: var(--accent);
+  background: #19223e;
   color: #fff;
   box-shadow: var(--shadow);
 }
@@ -273,11 +273,11 @@ table.steps form input { margin-bottom: 0.2rem; }
 table.steps button.pass, table.steps button.fail { min-width: 5rem; margin-right: 0.3rem; }
 
 /* live board: sized to be read from the back of a classroom */
-.board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; align-items: start; }
+.board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; align-items: start; }
 #board { font-size: 1.12rem; }
 #board .summary { font-size: 1.2rem; }
 .column {
-  background: #e9edf2;
+  background: #edf0f7;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   min-height: 10rem;
@@ -314,12 +314,46 @@ table.steps button.pass, table.steps button.fail { min-width: 5rem; margin-right
 .card > div:first-child a:hover { text-decoration: underline; }
 .card .badge { font-size: 0.85rem; }
 .card .testline { font-size: 0.92em; margin-top: 0.35rem; }
+.card { overflow-wrap: anywhere; }
+
+/* Board totals and test-run controls */
+.board-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+}
+.board-progress { display: grid; justify-items: start; gap: 0.35rem; }
+.board-progress strong { font-size: 1.5em; line-height: 1.2; }
+.board-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.65rem;
+  margin: 0;
+  text-align: center;
+}
+.board-metrics div { background: var(--bg); border-radius: 8px; padding: 0.45rem 0.3rem; }
+.board-metrics dt { color: var(--muted); font-size: 0.72em; overflow-wrap: anywhere; }
+.board-metrics dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.steps-scroll { overflow-x: auto; border-radius: var(--radius); }
+.steps-scroll:focus-visible { outline: 3px solid #f2a900; outline-offset: 2px; }
+table.steps { min-width: 640px; }
+table.steps td:last-child { min-width: 13rem; }
+table.steps form label { margin-top: 0; }
+.result-actions { display: flex; gap: 0.45rem; }
+table.steps .result-actions button { margin: 0; }
 
 /* 10. Small screens -------------------------------------------------------- */
 @media (max-width: 800px) {
   html { font-size: 16px; }
   .board { grid-template-columns: 1fr; }
   table { display: block; overflow-x: auto; }
+  .steps-scroll table { display: table; }
+  .board-summary { grid-template-columns: 1fr; }
+  .board-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .brand small { display: block; margin-left: 0; }
+  .topbar-inner { gap: 0.6rem; justify-content: space-between; }
   form.row { flex-wrap: wrap; }
 }
 
