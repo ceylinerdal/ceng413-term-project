@@ -1,0 +1,6 @@
+# Direct dependencies. After editing, re-resolve requirements.txt (see README).
+fastapi
+jinja2
+psycopg[binary]
+python-multipart
+uvicorn
