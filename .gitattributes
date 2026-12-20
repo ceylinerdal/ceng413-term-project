@@ -1,3 +1,7 @@
 # The image is built on Linux: keep these files LF even on Windows checkouts.
 Dockerfile text eol=lf
 *.sh text eol=lf
+
+# Platform seed files and samples are not our code: keep them out of the
+# repository language statistics.
+.vibehub/** linguist-vendored
