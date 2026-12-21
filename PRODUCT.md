@@ -65,3 +65,8 @@ Status: `done` = implemented and mapped to code, `planned` = not built yet.
 | FR-22 | Sprint board grouped by status, with progress | 4 | done | `routers/sprints.py` `sprint_board`, `sprint_view`; `templates/_board.html` |
 | FR-23 | Live status by polling | 4 | done | `routers/sprints.py` `sprint_board_live`; `static/board.js` |
 | FR-24 | Execution history | 3 | done | `routers/runs.py` `project_history`, `list_runs`; `routers/tests.py` `test_page` |
+
+Beyond the 24 requirements: a **Traceability** page per project
+(`routers/traceability.py` `traceability_page`; `derive.py` `latest_run_steps`)
+shows epic → requirement → test case → step → result on one screen and lists
+the requirements that no test case covers.

@@ -55,6 +55,49 @@ def test_statuses(conn, test_case_ids: list[int]) -> dict[int, str]:
     }
 
 
+def latest_run_steps(conn, test_case_ids: list[int]) -> dict[int, dict]:
+    """For the traceability page: each test case's newest run and its steps.
+
+    Returns {test_case_id: {"run_id": id or None, "steps": [...]}} where every
+    step has "position", "action" and "result" ("passed", "failed" or None).
+    The steps are the CURRENT steps; the result is the one recorded in the
+    newest run, the same run that decides the test status.
+    """
+    test_case_ids = list(test_case_ids)
+    out: dict[int, dict] = {test_id: {"run_id": None, "steps": []} for test_id in test_case_ids}
+    if not test_case_ids:
+        return out
+    newest = conn.execute(
+        """
+        SELECT DISTINCT ON (test_case_id) test_case_id, id
+        FROM test_runs
+        WHERE test_case_id = ANY(%s)
+        ORDER BY test_case_id, id DESC
+        """,
+        (test_case_ids,),
+    ).fetchall()
+    for row in newest:
+        out[row["test_case_id"]]["run_id"] = row["id"]
+    run_ids = [row["id"] for row in newest]
+    # LEFT JOIN: a step without a result in that run still appears (result NULL).
+    rows = conn.execute(
+        """
+        SELECT s.test_case_id, s.position, s.action, sr.result
+        FROM test_steps s
+        LEFT JOIN test_runs r ON r.test_case_id = s.test_case_id AND r.id = ANY(%s)
+        LEFT JOIN step_results sr ON sr.run_id = r.id AND sr.step_id = s.id
+        WHERE s.test_case_id = ANY(%s)
+        ORDER BY s.test_case_id, s.position
+        """,
+        (run_ids, test_case_ids),
+    ).fetchall()
+    for row in rows:
+        out[row["test_case_id"]]["steps"].append(
+            {"position": row["position"], "action": row["action"], "result": row["result"]}
+        )
+    return out
+
+
 def requirement_statuses(conn, requirement_ids: list[int]) -> dict[int, dict]:
     """For each requirement: derived status, UI label and its tests' statuses."""
     requirement_ids = list(requirement_ids)

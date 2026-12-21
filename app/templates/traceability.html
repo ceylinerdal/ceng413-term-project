@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% import "_status.html" as st %}
+{% block title %}Traceability &middot; {{ project.name }}{% endblock %}
+{% block crumbs %}
+<a href="/">Projects</a> &rsaquo;
+<a href="/projects/{{ project.id }}">{{ project.name }}</a> &rsaquo; Traceability
+{% endblock %}
+{% block content %}
+<h1>Traceability</h1>
+{% include "_tabs.html" %}
+<p class="muted">Epic &rarr; requirement &rarr; test case &rarr; step &rarr; result.
+  Each step shows its result in the newest run of its test case.</p>
+
+{% if total %}
+<p class="summary panel">
+  <strong>{{ covered }} of {{ total }}</strong> requirements have at least one test case &middot;
+  {{ summary.verified }} verified &middot; {{ summary.failed }} failed &middot; {{ summary.waiting }} waiting
+</p>
+
+{% if untested %}
+<div class="note warn">
+  <strong>Not covered by any test case:</strong>
+  {% for r in untested %}
+  <a href="/requirements/{{ r.id }}"><span class="code">REQ-{{ r.id }}</span> {{ r.title }}</a>{% if not loop.last %}, {% endif %}
+  {% endfor %}
+</div>
+{% endif %}
+
+{% for epic in epics %}
+<h2><a href="/epics/{{ epic.id }}">{{ epic.title }}</a>
+  <span class="badge prio{{ epic.priority }}">{{ PRIORITIES[epic.priority] }} priority</span></h2>
+{% for r in epic.requirements %}
+{% set info = statuses[r.id] %}
+<section class="panel trace">
+  <h3><a href="/requirements/{{ r.id }}"><span class="code">REQ-{{ r.id }}</span> {{ r.title }}</a>
+    {{ st.requirement(info) }}</h3>
+  {% for test_id, test_status in info.tests.items() %}
+  {% set trace = steps[test_id] %}
+  <div class="trace-test">
+    <div><a href="/tests/{{ test_id }}"><span class="code">TC-{{ test_id }}</span> {{ test_titles[test_id] }}</a>
+      {{ st.test(test_status) }}
+      {% if trace.run_id %}<a class="muted" href="/runs/{{ trace.run_id }}"><span class="code">RUN-{{ trace.run_id }}</span></a>
+      {% else %}<span class="muted">never run</span>{% endif %}</div>
+    {% if trace.steps %}
+    <ol class="trace-steps">
+      {% for step in trace.steps %}
+      <li>{{ step.action }}
+        {% if step.result %}{{ st.test(step.result) }}
+        {% else %}<span class="badge st-none">no result</span>{% endif %}</li>
+      {% endfor %}
+    </ol>
+    {% else %}
+    <p class="muted">This test case has no steps yet.</p>
+    {% endif %}
+  </div>
+  {% else %}
+  <p class="muted">No test case is linked to this requirement.</p>
+  {% endfor %}
+</section>
+{% endfor %}
+{% endfor %}
+{% else %}
+<p class="note">No requirements yet. Add an epic and a requirement first.</p>
+{% endif %}
+{% endblock %}

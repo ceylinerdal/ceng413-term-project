@@ -369,3 +369,10 @@ table.steps .result-actions button { margin: 0; }
   .board-metrics dt { font-size: 0.9em; }
   .board-metrics dd { font-size: 1.3em; }
 }
+
+/* traceability page: requirement -> test case -> steps, indented as a chain */
+.trace h3 { margin: 0 0 0.4rem; font-size: 1.05rem; }
+.trace-test { margin: 0.6rem 0 0 0.4rem; padding-left: 0.9rem; border-left: 3px solid var(--border); }
+.trace-steps { margin: 0.3rem 0 0; padding-left: 1.6rem; }
+.trace-steps li { margin: 0.2rem 0; }
+.trace-steps .badge { margin-left: 0.4rem; }

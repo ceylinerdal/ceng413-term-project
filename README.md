@@ -19,6 +19,8 @@ The technical overview is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
   with an optional evidence note.
 - **Everyone:** sees the status of every test and requirement, the execution
   history, and a live sprint board that updates by itself every 3 seconds.
+  The **Traceability** tab shows the whole chain of a project on one page,
+  down to the result of each step, and lists requirements without a test.
 
 Status is never typed in or stored. It is worked out from the step results by
 [app/status.py](app/status.py):

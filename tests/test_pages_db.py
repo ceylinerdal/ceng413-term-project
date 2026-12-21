@@ -445,3 +445,47 @@ def test_no_page_title_contains_html(client):
         page = client.get(url).text
         title = page[page.index("<title>") + len("<title>"): page.index("</title>")]
         assert "<" not in title, url
+
+
+# --- Traceability page --------------------------------------------------------
+
+
+def test_traceability_page_shows_the_chain_and_the_gap(client):
+    pid = make_project(client)
+    covered = make_requirement(client, pid, "Pay by card")
+    make_requirement(client, pid, "Wishlist")                        # no test case
+    tid, steps = make_test(client, pid, [covered], steps=2, title="Card happy path")
+    url = f"/projects/{pid}/traceability"
+
+    page = client.get(url).text
+    assert "1 of 2</strong> requirements have at least one test case" in page
+    assert "Not covered by any test case" in page and "Wishlist" in page
+    assert "Card happy path" in page and "never run" in page
+    assert page.count("no result") == 2                              # two steps, no run yet
+
+    run = new_id(client.post(f"/tests/{tid}/runs"))
+    client.post(f"/runs/{run}/steps/{steps[0]}", data={"result": "passed"})
+    page = client.get(url).text
+    assert f"RUN-{run}" in page and page.count("no result") == 1     # one step still open
+
+    client.post(f"/runs/{run}/steps/{steps[1]}", data={"result": "failed"})
+    page = client.get(url).text
+    assert "no result" not in page
+    assert "0 verified" in page and "1 failed" in page and "1 waiting" in page
+
+    # A newer run replaces the old results on this page, like everywhere else.
+    new_run = new_id(client.post(f"/tests/{tid}/runs"))
+    page = client.get(url).text
+    assert f"RUN-{new_run}" in page and f"RUN-{run}" not in page
+    assert page.count("no result") == 2
+
+
+def test_traceability_page_edge_cases(client):
+    assert client.get("/projects/999999/traceability").status_code == 404
+    pid = make_project(client)
+    assert "No requirements yet" in client.get(f"/projects/{pid}/traceability").text
+    rid = make_requirement(client, pid)
+    make_test(client, pid, [rid], steps=0, title="Empty test")
+    page = client.get(f"/projects/{pid}/traceability").text
+    assert "This test case has no steps yet" in page
+    assert 'href="/projects/%d/traceability" class="active"' % pid in page   # tab is marked

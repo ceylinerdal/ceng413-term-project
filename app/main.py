@@ -10,7 +10,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app import db
-from app.routers import projects, requirements, runs, sprints, tests
+from app.routers import projects, requirements, runs, sprints, tests, traceability
 from app.security import add_security_headers
 from app.web import BASE_DIR, render
 
@@ -106,3 +106,4 @@ app.include_router(requirements.router)
 app.include_router(tests.router)
 app.include_router(sprints.router)
 app.include_router(runs.router)
+app.include_router(traceability.router)

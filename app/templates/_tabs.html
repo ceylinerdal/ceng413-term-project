@@ -3,7 +3,8 @@
 {% set base = "/projects/" ~ project.id %}
 <nav class="tabs" aria-label="Project sections">
   {% for path, label in [("", "Epics"), ("/requirements", "Requirements"), ("/tests", "Test cases"),
-                         ("/sprints", "Sprints"), ("/history", "Execution history")] %}
+                         ("/sprints", "Sprints"), ("/history", "Execution history"),
+                         ("/traceability", "Traceability")] %}
   <a href="{{ base }}{{ path }}" {% if request.url.path == base ~ path %}class="active" aria-current="page"{% endif %}>{{ label }}</a>
   {% endfor %}
 </nav>

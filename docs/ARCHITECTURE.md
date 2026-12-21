@@ -23,6 +23,8 @@ Browser ──HTTP──> FastAPI app (uvicorn, port 8080) ──psycopg 3──
 | `app/routers/tests.py` | Test cases, requirement links, steps |
 | `app/routers/sprints.py` | Sprints: create, add / remove requirements, states |
 | `app/routers/runs.py` | Test runs, step results, execution history |
+| `app/routers/traceability.py` | Traceability page: the whole chain on one screen |
+| `app/security.py` | Security headers on every response |
 | `app/status.py` | **Core status rules.** Pure functions, no database |
 | `app/derive.py` | Reads results from Postgres and calls `status.py` |
 | `app/demo.py` | Sample data for the "Load demo data" button |
@@ -30,6 +32,7 @@ Browser ──HTTP──> FastAPI app (uvicorn, port 8080) ──psycopg 3──
 | `app/templates/`, `app/static/` | Jinja2 pages, CSS |
 | `tests/` | pytest |
 | `Dockerfile` | Multi-stage image, non-root |
+| `.github/workflows/ci.yml` | CI: lint, tests, scans, image checks |
 
 ## Data model
 

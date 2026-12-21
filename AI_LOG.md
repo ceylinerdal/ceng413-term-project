@@ -171,3 +171,23 @@ One short entry per phase: tool, task, what changed, one mistake the AI made.
   an exception raised without `from`. bandit also flagged the `0.0.0.0` bind;
   that one is needed in a container and is now marked with a reason instead
   of being silently ignored.
+
+## Traceability page
+
+- **Who / tool:** Ceylin with Claude Code (Claude Fable 5.2).
+- **Task:** One page per project that shows epic → requirement → test case →
+  step → result, and the requirements no test covers. The idea came from the
+  other team's project; the code was written for this app's own data model.
+- **What we changed:** `app/routers/traceability.py`,
+  `templates/traceability.html`, `latest_run_steps` in `app/derive.py`, a new
+  tab, a few CSS rules, three tests. Read-only: no new table, no status rule
+  changed.
+- **What the human decided / checked:** Ceylin chose this page over the
+  dashboard, language switch and dark theme because of the time left.
+- **Checks:** 103 tests pass (95% coverage); the page was opened in a browser
+  with the demo data.
+- **Mistake the AI made:** Earlier the same day it told Ceylin that the
+  platform had no limit on releases. The next deploy answered that the allowed
+  number of releases without a published Market listing was used up. The AI
+  had read the platform guide but drew the wrong conclusion from an earlier
+  warning that had disappeared.
