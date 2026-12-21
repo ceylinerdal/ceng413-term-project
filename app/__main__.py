@@ -13,7 +13,9 @@ from app import config
 if __name__ == "__main__":
     uvicorn.run(
         "app.main:app",
-        host="0.0.0.0",
+        # All interfaces on purpose: inside a container the platform reaches the
+        # app through the pod's network address, not through 127.0.0.1.
+        host="0.0.0.0",  # nosec B104
         port=config.PORT,
         timeout_graceful_shutdown=config.SHUTDOWN_GRACE_SECONDS,
     )

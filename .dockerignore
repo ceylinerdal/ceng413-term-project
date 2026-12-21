@@ -21,3 +21,7 @@ dist
 target
 bin
 obj
+.github/
+ruff.toml
+.coverage
+.ruff_cache/

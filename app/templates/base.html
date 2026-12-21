@@ -4,10 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Tracker{% endblock %}</title>
-  {# The platform's edge cache keeps static files for 4 hours. Change this
-     version text whenever style.css or board.js changes, so browsers and the
-     cache fetch the new file at once. board.html uses it too. #}
-  {% set static_version = "20261220-ui2" %}
+  {# The platform's edge cache keeps static files for 4 hours. static_version
+     (app/web.py) changes whenever a CSS or JS file changes, so browsers and
+     the cache fetch the new file at once. #}
   <link rel="stylesheet" href="/static/style.css?v={{ static_version }}">
 </head>
 <body>

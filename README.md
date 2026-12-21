@@ -80,6 +80,36 @@ set TEST_DATABASE_URL=postgresql://postgres@127.0.0.1:55432/postgres
 pytest
 ```
 
+## Quality and security checks
+
+```
+pip install -r requirements-dev.txt
+ruff check .                      # lint (settings in ruff.toml)
+pytest --cov=app                  # tests with coverage
+bandit -r app                     # code scan
+pip-audit -r requirements.txt     # known vulnerabilities in dependencies
+```
+
+`.github/workflows/ci.yml` runs the same checks on every pull request and every
+push to `main`:
+
+| Job | What it does |
+|---|---|
+| Lint and tests | ruff; all tests against a throwaway Postgres 16.6; fails under 90% coverage |
+| Security checks | bandit (code), pip-audit (dependencies), gitleaks (secrets in the whole git history) |
+| Container image | builds the image; checks it runs as user 65532, answers `/healthz` and `/readyz`, sends the security headers and exits cleanly on SIGTERM; trivy image scan |
+
+The VibeHub build runs its own scans again (secrets, SAST, SCA, image, SBOM) and
+blocks the release on findings. CI catches the same problems before the merge.
+
+## Security headers
+
+`app/security.py` adds these to every response: a Content-Security-Policy that
+allows only this site's own files (no inline scripts or styles, no other sites,
+no framing), `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` and
+`Permissions-Policy`. `tests/test_security.py` fails if a template gains inline
+code the policy would block.
+
 ## Dependencies
 
 `requirements.in` lists the direct dependencies. `requirements.txt` pins them

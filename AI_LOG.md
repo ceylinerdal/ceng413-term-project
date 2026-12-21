@@ -148,3 +148,26 @@ One short entry per phase: tool, task, what changed, one mistake the AI made.
   working after only seeing the "Last checked" time advance. It did not fail a
   step and watch the card move on this branch; that is covered by an automated
   test, not by a visual check.
+
+## Infrastructure pass — CI, security headers, lint
+
+- **Who / tool:** Ceylin with Claude Code (Claude Fable 5.2).
+- **Task:** After reading another team's project that the instructor liked
+  (ideas only, no code copied): add a GitHub Actions pipeline, security
+  headers, lint and scan tools, and an automatic static file version.
+- **What we changed:** `.github/workflows/ci.yml` (lint, tests with a Postgres
+  service and a 90% coverage floor, bandit, pip-audit, gitleaks, image build
+  with non-root / health / SIGTERM checks, trivy); `app/security.py` and
+  `tests/test_security.py`; `ruff.toml`; the board progress bar became an SVG
+  so the policy can forbid inline styles; `static_version()` in `app/web.py`
+  replaces the version text that had to be changed by hand.
+- **What the human decided / checked:** Ceylin chose which ideas to take and
+  set the time limit; approves every build and deploy.
+- **Checks:** 100 tests pass (95% coverage); ruff, bandit and pip-audit are
+  clean; the image was built and run locally; the board was opened in a
+  browser with the policy active and showed no blocked content.
+- **Mistake the AI made:** The first lint run reported 37 findings in code the
+  AI itself had written earlier, among them an unused variable in a test and
+  an exception raised without `from`. bandit also flagged the `0.0.0.0` bind;
+  that one is needed in a container and is now marked with a reason instead
+  of being silently ignored.

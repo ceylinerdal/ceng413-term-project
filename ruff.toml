@@ -1,0 +1,17 @@
+# Lint settings, used locally and in CI (.github/workflows/ci.yml).
+target-version = "py313"
+line-length = 110
+extend-exclude = [".vibehub"]
+
+[lint]
+# E, W: style errors and warnings; F: unused or undefined names;
+# I: import order; B: likely bugs.
+select = ["E", "W", "F", "I", "B"]
+
+[lint.flake8-bugbear]
+# Form(...) as a parameter default is how FastAPI declares a form field.
+extend-immutable-calls = ["fastapi.Form"]
+
+[lint.per-file-ignores]
+# Test data rows read better on one line.
+"tests/*" = ["E501"]

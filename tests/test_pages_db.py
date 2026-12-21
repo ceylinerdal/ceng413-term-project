@@ -324,7 +324,7 @@ def test_sprint_page_shows_status_and_summary(client):
     client.post(f"/runs/{run}/steps/{steps[0]}", data={"result": "passed"})
     page = client.get(f"/sprints/{sid}").text
     assert "50% verified" in page and "no tests" in page
-    for url in (f"/epics/1", f"/projects/{pid}/requirements", f"/projects/{pid}/tests"):
+    for url in ("/epics/1", f"/projects/{pid}/requirements", f"/projects/{pid}/tests"):
         assert client.get(url).status_code == 200
 
 
@@ -335,7 +335,7 @@ def test_requirement_filters(client):
     pid = make_project(client)
     card = make_requirement(client, pid, "Pay by card")          # epic 1
     receipt = make_requirement(client, pid, "Email receipt")     # epic 2
-    percent = make_requirement(client, pid, "Give 100% discount")
+    make_requirement(client, pid, "Give 100% discount")
     tid, steps = make_test(client, pid, [card], steps=1)
     run = new_id(client.post(f"/tests/{tid}/runs"))
     client.post(f"/runs/{run}/steps/{steps[0]}", data={"result": "failed"})

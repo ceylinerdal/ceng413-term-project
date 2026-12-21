@@ -11,3 +11,10 @@ colorama==0.4.6; sys_platform == "win32"
 httpx2==2.18.1
 httpcore2==2.18.1
 truststore==0.10.5
+
+# Quality and security tools, run locally and in CI (.github/workflows/ci.yml).
+# Only the tools themselves are pinned here, not their own dependencies.
+pytest-cov==7.1.0
+ruff==0.17.8
+bandit==1.9.4
+pip-audit==2.10.1

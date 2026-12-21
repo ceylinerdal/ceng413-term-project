@@ -99,6 +99,26 @@ small request per open board every 3 seconds.
 | User | UID 65532 (non-root) |
 | Resources | Set in the VibeHub service settings, not in this repo. Running values (release 20261220.2): CPU 10m request / 300m limit, memory 175Mi request / 350Mi limit. The platform's advisory starting point for a backend is CPU 50m / 500m, memory 64Mi / 512Mi |
 
+## Security headers and static files
+
+- `app/security.py` is a middleware: it runs around every request and adds
+  the security headers. The Content-Security-Policy allows only files from
+  this site, so the templates contain no inline script, no `style="..."` and no
+  `on...=` attribute. The progress bar on the board is an SVG drawn with
+  attributes for that reason. A test checks every template.
+- The platform's edge cache keeps `/static/*` for 4 hours. `static_version()`
+  in `app/web.py` hashes the files in `app/static` at startup, and the
+  templates add it to the address (`style.css?v=...`). A changed file gets a
+  new address, so the old copy cannot be served.
+
+## Continuous integration
+
+`.github/workflows/ci.yml` has three jobs: lint and tests (with a Postgres
+service, coverage at least 90%), security checks (bandit, pip-audit,
+gitleaks) and the container image (build, non-root user, health endpoints,
+clean SIGTERM exit, trivy). It checks before the merge what the VibeHub build
+gate checks before the release.
+
 ## Environment variables
 
 | Name | Default | Purpose |

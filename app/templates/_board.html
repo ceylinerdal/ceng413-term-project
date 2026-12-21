@@ -14,12 +14,16 @@
   </dl>
 </div>
 {% if summary.total %}
-<div class="bar" role="img"
+{# An SVG drawn with attributes, not style="...": the Content Security Policy
+   (app/security.py) forbids inline styles. The bar is 100 units wide. #}
+{% set w_verified = 100 * summary.verified / summary.total %}
+{% set w_failed = 100 * summary.failed / summary.total %}
+<svg class="bar" viewBox="0 0 100 1" preserveAspectRatio="none" role="img"
      aria-label="{{ summary.verified }} verified, {{ summary.failed }} failed, {{ summary.waiting }} waiting">
-  <span class="b-verified" style="width: {{ 100 * summary.verified / summary.total }}%"></span>
-  <span class="b-failed" style="width: {{ 100 * summary.failed / summary.total }}%"></span>
-  <span class="b-waiting" style="width: {{ 100 * summary.waiting / summary.total }}%"></span>
-</div>
+  <rect class="b-verified" x="0" y="0" height="1" width="{{ w_verified }}"></rect>
+  <rect class="b-failed" x="{{ w_verified }}" y="0" height="1" width="{{ w_failed }}"></rect>
+  <rect class="b-waiting" x="{{ w_verified + w_failed }}" y="0" height="1" width="{{ 100 - w_verified - w_failed }}"></rect>
+</svg>
 {% endif %}
 <div class="board">
   {% for key, heading in columns %}

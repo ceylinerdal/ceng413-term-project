@@ -18,7 +18,8 @@ def parse_date(value: str, field: str) -> date | None:
     try:
         return date.fromisoformat(value)
     except ValueError:
-        raise HTTPException(status_code=400, detail=f"{field} is not a valid date.")
+        # "from None": the user sees our message, not the parser's traceback.
+        raise HTTPException(status_code=400, detail=f"{field} is not a valid date.") from None
 
 
 def sprint_dates(start_date: str, end_date: str) -> tuple[date | None, date | None]:

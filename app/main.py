@@ -11,6 +11,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app import db
 from app.routers import projects, requirements, runs, sprints, tests
+from app.security import add_security_headers
 from app.web import BASE_DIR, render
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s %(message)s")
@@ -39,6 +40,8 @@ app = FastAPI(
     docs_url=None,
     redoc_url=None,
 )
+# Runs around every request, including static files and error pages.
+app.middleware("http")(add_security_headers)
 app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
 
 

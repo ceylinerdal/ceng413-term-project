@@ -1,5 +1,6 @@
 """Small helpers shared by all page routes."""
 
+import hashlib
 from pathlib import Path
 
 from fastapi import HTTPException, Request
@@ -17,6 +18,25 @@ templates = Jinja2Templates(directory=BASE_DIR / "templates")
 PRIORITIES = {1: "High", 2: "Medium", 3: "Low"}
 templates.env.globals["PRIORITIES"] = PRIORITIES
 templates.env.globals["test_label"] = status.test_label
+
+
+
+def static_version() -> str:
+    """Short fingerprint of the files in app/static.
+
+    Templates add it to static file addresses (style.css?v=...). When a file
+    changes, the fingerprint changes, so the address is new and neither the
+    browser nor the platform's edge cache can serve the old copy.
+    """
+    digest = hashlib.sha256()
+    for path in sorted((BASE_DIR / "static").iterdir()):
+        digest.update(path.name.encode())
+        digest.update(path.read_bytes())
+    return digest.hexdigest()[:10]
+
+
+# Computed once at startup: the files cannot change while the container runs.
+templates.env.globals["static_version"] = static_version()
 
 TITLE_MAX = 200
 TEXT_MAX = 5000
