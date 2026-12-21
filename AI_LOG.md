@@ -132,9 +132,10 @@ One short entry per phase: tool, task, what changed, one mistake the AI made.
 
 ## Teammate UI change — board summary and run page
 
-- **Who / tool:** Dilara wrote this change on the branch
-  `ui/dilara-sprint-board` (commit `06a2edd`). *(Dilara: please note here
-  which tool you used, if any.)* Claude Code reviewed it and merged it.
+- **Who / tool:** Dilara used OpenAI Codex (ChatGPT) to prepare the UI changes
+  on `ui/dilara-sprint-board` (commit `06a2edd`). She ran the app locally
+  with Docker Desktop, marked a test step as failed, and confirmed that the
+  sprint board updated. Claude Code reviewed it and merged it.
 - **Task:** Improve the sprint board summary and the test run page. Visual
   only: `style.css`, `_board.html`, `run.html`, `base.html`.
 - **What we changed:** The board summary is now a large "% verified" figure
